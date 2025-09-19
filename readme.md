@@ -61,7 +61,7 @@ That's it! Your playground is now live and securely configured.
 Keeping Model Aliases in Sync
 -----------------------------
 
-Each model listed in `index.html` now includes a `deployment` field. This value must match the deployment alias you configure for that model inside the [Vercel AI Gateway dashboard](https://vercel.com/ai-gateway). By default, the provided values mirror the model IDs (for example `gpt-4o`). If your aliases include the provider prefix—such as `openai/gpt-4o`, `anthropic/claude-3-opus-20240229`, or `stability-ai/stable-diffusion-xl-1024-v1-0`—update the corresponding `deployment` entries before deploying. To keep the UI and your gateway configuration aligned:
+Each model listed in `index.html` now includes a `deployment` field. This value must match the deployment alias you configure for that model inside the [Vercel AI Gateway dashboard](https://vercel.com/ai-gateway). By default, the provided values include the provider prefix—such as `openai/gpt-4o`, `anthropic/claude-3-opus-20240229`, or `stability-ai/stable-diffusion-xl-1024-v1-0`—which mirrors how aliases are created when you enable models in the dashboard. If you customize your aliases to remove the prefix (for example changing `openai/gpt-4o` to `gpt-4o`), update the corresponding `deployment` entries before deploying. To keep the UI and your gateway configuration aligned:
 
 1. Create (or review) the deployment aliases you want to expose in the gateway. You can find them under **AI Gateway → [Your Gateway] → Deployments**.
 2. Open `index.html` and locate the `const allModels = [...]` section.
@@ -73,4 +73,4 @@ If you prefer to avoid editing the file for different environments, you can stor
 Troubleshooting
 ---------------
 
-- **`DEPLOYMENT_NOT_FOUND` errors:** This means the alias being requested (for example `gpt-4o`) is missing from your [Vercel AI Gateway deployments](https://vercel.com/ai-gateway). Open the dashboard, create or rename a deployment so its alias matches the `deployment` value in `index.html` (adding the provider prefix there if your alias includes it), and redeploy the project after saving your changes.
+- **`DEPLOYMENT_NOT_FOUND` errors:** This means the alias being requested (for example `openai/gpt-4o`) is missing from your [Vercel AI Gateway deployments](https://vercel.com/ai-gateway). Open the dashboard, create or rename a deployment so its alias matches the `deployment` value in `index.html` (removing the provider prefix there if you chose aliases like `gpt-4o`), and redeploy the project after saving your changes.
