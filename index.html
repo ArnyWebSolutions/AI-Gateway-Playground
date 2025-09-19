@@ -580,19 +580,34 @@
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({ 
+                    body: JSON.stringify({
                         endpoint: gatewayEndpoint,
                         payload: gatewayPayload
                     })
                 });
-                
-                const data = await response.json();
+
+                let data = null;
+                try {
+                    data = await response.json();
+                } catch (parseError) {
+                    // The proxy should always return JSON, but guard against malformed responses.
+                    throw new Error('API Error: Received an invalid response from the proxy.');
+                }
 
                 if (!response.ok) {
-                    const errorMsg = data.error?.message || JSON.stringify(data);
+                    const errorPayload = data?.error || {};
+                    const errorCode = errorPayload.code || errorPayload.type;
+                    let errorMsg = errorPayload.message || JSON.stringify(data);
+
+                    if (errorCode === 'DEPLOYMENT_NOT_FOUND' || errorMsg?.includes('DEPLOYMENT_NOT_FOUND')) {
+                        const missingDeployment = model?.deployment || model?.id || 'unknown';
+                        errorMsg = `Deployment alias "${missingDeployment}" was not found in your Vercel AI Gateway. ` +
+                            'Update the alias in the AI Gateway dashboard or adjust the `deployment` field in index.html to match your configured alias, then redeploy the project.';
+                    }
+
                     throw new Error(`API Error: ${errorMsg}`);
                 }
-                
+
                 return data;
             };
 

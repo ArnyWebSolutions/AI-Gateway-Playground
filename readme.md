@@ -69,3 +69,8 @@ Each model listed in `index.html` now includes a `deployment` field. This value 
 4. Redeploy the project. The playground will now call the correct gateway deployment IDs while continuing to show the human-friendly model names.
 
 If you prefer to avoid editing the file for different environments, you can store your aliases in environment variables (for example `VERCEL_MODEL_ALIAS_GPT4O`) and inject them during your deployment process before shipping `index.html`.
+
+Troubleshooting
+---------------
+
+- **`DEPLOYMENT_NOT_FOUND` errors:** This means the alias being requested (for example `gpt-4o`) is missing from your [Vercel AI Gateway deployments](https://vercel.com/ai-gateway). Open the dashboard, create or rename a deployment so its alias matches the `deployment` value in `index.html`, and redeploy the project after saving your changes.
