@@ -207,26 +207,6 @@
             window.addEventListener('resize', adjustSidebarWidth);
             window.addEventListener('load', adjustSidebarWidth);
 
-            const adjustSidebarWidth = () => {
-                if (!sidebarEl || !modelFiltersEl) return;
-
-                if (window.innerWidth >= 768) {
-                    const filtersWidth = modelFiltersEl.offsetWidth;
-
-                    if (filtersWidth > 0) {
-                        sidebarEl.style.width = `${filtersWidth}px`;
-                        return;
-                    }
-                }
-
-                sidebarEl.style.width = '';
-            };
-
-            adjustSidebarWidth();
-            window.addEventListener('resize', adjustSidebarWidth);
-            window.addEventListener('load', adjustSidebarWidth);
-
-
             // --- MODEL DATA ---
             // Sourced from https://vercel.com/ai-gateway/models
             // Update the `deployment` field to match your Vercel AI Gateway deployment aliases.
