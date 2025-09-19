@@ -211,47 +211,48 @@
             // --- MODEL DATA ---
             // Sourced from https://vercel.com/ai-gateway/models
             // Update the `deployment` field to match your Vercel AI Gateway deployment aliases.
+            // Aliases include the provider prefix (for example `openai/gpt-4o`).
             const allModels = [
                 // OpenAI
-                { id: "gpt-4o", deployment: "gpt-4o", name: "GPT-4o", provider: "OpenAI", type: "Chat", vision: true },
-                { id: "gpt-4-turbo", deployment: "gpt-4-turbo", name: "GPT-4 Turbo", provider: "OpenAI", type: "Chat", vision: true },
-                { id: "gpt-4", deployment: "gpt-4", name: "GPT-4", provider: "OpenAI", type: "Chat" },
-                { id: "gpt-3.5-turbo", deployment: "gpt-3.5-turbo", name: "GPT-3.5 Turbo", provider: "OpenAI", type: "Chat" },
-                { id: "dall-e-3", deployment: "dall-e-3", name: "DALL·E 3", provider: "OpenAI", type: "Image" },
-                { id: "dall-e-2", deployment: "dall-e-2", name: "DALL·E 2", provider: "OpenAI", type: "Image" },
-                { id: "text-embedding-3-large", deployment: "text-embedding-3-large", name: "Text Embedding 3 Large", provider: "OpenAI", type: "Embedding" },
-                { id: "text-embedding-3-small", deployment: "text-embedding-3-small", name: "Text Embedding 3 Small", provider: "OpenAI", type: "Embedding" },
-                { id: "text-embedding-ada-002", deployment: "text-embedding-ada-002", name: "Text Embedding Ada 002", provider: "OpenAI", type: "Embedding" },
+                { id: "gpt-4o", deployment: "openai/gpt-4o", name: "GPT-4o", provider: "OpenAI", type: "Chat", vision: true },
+                { id: "gpt-4-turbo", deployment: "openai/gpt-4-turbo", name: "GPT-4 Turbo", provider: "OpenAI", type: "Chat", vision: true },
+                { id: "gpt-4", deployment: "openai/gpt-4", name: "GPT-4", provider: "OpenAI", type: "Chat" },
+                { id: "gpt-3.5-turbo", deployment: "openai/gpt-3.5-turbo", name: "GPT-3.5 Turbo", provider: "OpenAI", type: "Chat" },
+                { id: "dall-e-3", deployment: "openai/dall-e-3", name: "DALL·E 3", provider: "OpenAI", type: "Image" },
+                { id: "dall-e-2", deployment: "openai/dall-e-2", name: "DALL·E 2", provider: "OpenAI", type: "Image" },
+                { id: "text-embedding-3-large", deployment: "openai/text-embedding-3-large", name: "Text Embedding 3 Large", provider: "OpenAI", type: "Embedding" },
+                { id: "text-embedding-3-small", deployment: "openai/text-embedding-3-small", name: "Text Embedding 3 Small", provider: "OpenAI", type: "Embedding" },
+                { id: "text-embedding-ada-002", deployment: "openai/text-embedding-ada-002", name: "Text Embedding Ada 002", provider: "OpenAI", type: "Embedding" },
                 // Anthropic
-                { id: "claude-3-5-sonnet-20240620", deployment: "claude-3-5-sonnet-20240620", name: "Claude 3.5 Sonnet", provider: "Anthropic", type: "Chat", vision: true },
-                { id: "claude-3-opus-20240229", deployment: "claude-3-opus-20240229", name: "Claude 3 Opus", provider: "Anthropic", type: "Chat", vision: true },
-                { id: "claude-3-sonnet-20240229", deployment: "claude-3-sonnet-20240229", name: "Claude 3 Sonnet", provider: "Anthropic", type: "Chat", vision: true },
-                { id: "claude-3-haiku-20240307", deployment: "claude-3-haiku-20240307", name: "Claude 3 Haiku", provider: "Anthropic", type: "Chat", vision: true },
+                { id: "claude-3-5-sonnet-20240620", deployment: "anthropic/claude-3-5-sonnet-20240620", name: "Claude 3.5 Sonnet", provider: "Anthropic", type: "Chat", vision: true },
+                { id: "claude-3-opus-20240229", deployment: "anthropic/claude-3-opus-20240229", name: "Claude 3 Opus", provider: "Anthropic", type: "Chat", vision: true },
+                { id: "claude-3-sonnet-20240229", deployment: "anthropic/claude-3-sonnet-20240229", name: "Claude 3 Sonnet", provider: "Anthropic", type: "Chat", vision: true },
+                { id: "claude-3-haiku-20240307", deployment: "anthropic/claude-3-haiku-20240307", name: "Claude 3 Haiku", provider: "Anthropic", type: "Chat", vision: true },
                 // Google
-                { id: "gemini-1.5-pro-latest", deployment: "gemini-1.5-pro-latest", name: "Gemini 1.5 Pro", provider: "Google", type: "Chat", vision: true },
-                { id: "gemini-pro", deployment: "gemini-pro", name: "Gemini Pro", provider: "Google", type: "Chat" },
-                { id: "gemini-pro-vision", deployment: "gemini-pro-vision", name: "Gemini Pro Vision", provider: "Google", type: "Chat", vision: true },
+                { id: "gemini-1.5-pro-latest", deployment: "google/gemini-1.5-pro-latest", name: "Gemini 1.5 Pro", provider: "Google", type: "Chat", vision: true },
+                { id: "gemini-pro", deployment: "google/gemini-pro", name: "Gemini Pro", provider: "Google", type: "Chat" },
+                { id: "gemini-pro-vision", deployment: "google/gemini-pro-vision", name: "Gemini Pro Vision", provider: "Google", type: "Chat", vision: true },
                 // Cohere
-                { id: "command-r-plus", deployment: "command-r-plus", name: "Command R+", provider: "Cohere", type: "Chat" },
-                { id: "command-r", deployment: "command-r", name: "Command R", provider: "Cohere", type: "Chat" },
-                { id: "command", deployment: "command", name: "Command", provider: "Cohere", type: "Chat" },
-                { id: "command-light", deployment: "command-light", name: "Command Light", provider: "Cohere", type: "Chat" },
-                { id: "embed-english-v3.0", deployment: "embed-english-v3.0", name: "Embed English v3.0", provider: "Cohere", type: "Embedding" },
-                { id: "embed-multilingual-v3.0", deployment: "embed-multilingual-v3.0", name: "Embed Multilingual v3.0", provider: "Cohere", type: "Embedding" },
+                { id: "command-r-plus", deployment: "cohere/command-r-plus", name: "Command R+", provider: "Cohere", type: "Chat" },
+                { id: "command-r", deployment: "cohere/command-r", name: "Command R", provider: "Cohere", type: "Chat" },
+                { id: "command", deployment: "cohere/command", name: "Command", provider: "Cohere", type: "Chat" },
+                { id: "command-light", deployment: "cohere/command-light", name: "Command Light", provider: "Cohere", type: "Chat" },
+                { id: "embed-english-v3.0", deployment: "cohere/embed-english-v3.0", name: "Embed English v3.0", provider: "Cohere", type: "Embedding" },
+                { id: "embed-multilingual-v3.0", deployment: "cohere/embed-multilingual-v3.0", name: "Embed Multilingual v3.0", provider: "Cohere", type: "Embedding" },
                 // Meta
-                { id: "llama-3.1-405b-reasoning", deployment: "llama-3.1-405b-reasoning", name: "Llama 3.1 405B", provider: "Meta", type: "Chat" },
-                { id: "llama-3.1-70b-versatile", deployment: "llama-3.1-70b-versatile", name: "Llama 3.1 70B", provider: "Meta", type: "Chat" },
-                { id: "llama-3.1-8b-instant", deployment: "llama-3.1-8b-instant", name: "Llama 3.1 8B", provider: "Meta", type: "Chat" },
-                { id: "llama3-70b-8192", deployment: "llama3-70b-8192", name: "Llama 3 70B", provider: "Meta", type: "Chat" },
-                { id: "llama3-8b-8192", deployment: "llama3-8b-8192", name: "Llama 3 8B", provider: "Meta", type: "Chat" },
+                { id: "llama-3.1-405b-reasoning", deployment: "meta/llama-3.1-405b-reasoning", name: "Llama 3.1 405B", provider: "Meta", type: "Chat" },
+                { id: "llama-3.1-70b-versatile", deployment: "meta/llama-3.1-70b-versatile", name: "Llama 3.1 70B", provider: "Meta", type: "Chat" },
+                { id: "llama-3.1-8b-instant", deployment: "meta/llama-3.1-8b-instant", name: "Llama 3.1 8B", provider: "Meta", type: "Chat" },
+                { id: "llama3-70b-8192", deployment: "meta/llama3-70b-8192", name: "Llama 3 70B", provider: "Meta", type: "Chat" },
+                { id: "llama3-8b-8192", deployment: "meta/llama3-8b-8192", name: "Llama 3 8B", provider: "Meta", type: "Chat" },
                 // Mistral
-                { id: "mistral-large-latest", deployment: "mistral-large-latest", name: "Mistral Large", provider: "Mistral", type: "Chat" },
-                { id: "mistral-medium", deployment: "mistral-medium", name: "Mistral Medium", provider: "Mistral", type: "Chat" },
-                { id: "mistral-small-latest", deployment: "mistral-small-latest", name: "Mistral Small", provider: "Mistral", type: "Chat" },
-                { id: "open-mistral-7b", deployment: "open-mistral-7b", name: "Mistral 7B", provider: "Mistral", type: "Chat" },
-                { id: "open-mixtral-8x7b", deployment: "open-mixtral-8x7b", name: "Mixtral 8x7B", provider: "Mistral", type: "Chat" },
+                { id: "mistral-large-latest", deployment: "mistral/mistral-large-latest", name: "Mistral Large", provider: "Mistral", type: "Chat" },
+                { id: "mistral-medium", deployment: "mistral/mistral-medium", name: "Mistral Medium", provider: "Mistral", type: "Chat" },
+                { id: "mistral-small-latest", deployment: "mistral/mistral-small-latest", name: "Mistral Small", provider: "Mistral", type: "Chat" },
+                { id: "open-mistral-7b", deployment: "mistral/open-mistral-7b", name: "Mistral 7B", provider: "Mistral", type: "Chat" },
+                { id: "open-mixtral-8x7b", deployment: "mistral/open-mixtral-8x7b", name: "Mixtral 8x7B", provider: "Mistral", type: "Chat" },
                 // Stability AI
-                { id: "stable-diffusion-xl-1024-v1-0", deployment: "stable-diffusion-xl-1024-v1-0", name: "Stable Diffusion XL", provider: "Stability AI", type: "Image" },
+                { id: "stable-diffusion-xl-1024-v1-0", deployment: "stability-ai/stable-diffusion-xl-1024-v1-0", name: "Stable Diffusion XL", provider: "Stability AI", type: "Image" },
             ];
 
             // --- RENDER FUNCTIONS ---
@@ -601,8 +602,10 @@
 
                     if (errorCode === 'DEPLOYMENT_NOT_FOUND' || errorMsg?.includes('DEPLOYMENT_NOT_FOUND')) {
                         const missingDeployment = model?.deployment || model?.id || 'unknown';
-                        errorMsg = `Deployment alias "${missingDeployment}" was not found in your Vercel AI Gateway. ` +
-                            'Update the alias in the AI Gateway dashboard or adjust the `deployment` field in index.html to match your configured alias, then redeploy the project.';
+                        errorMsg = [
+                            `Deployment alias "${missingDeployment}" was not found in your Vercel AI Gateway.`,
+                            'Update the alias in the AI Gateway dashboard (remember to include the provider prefix, such as `openai/gpt-4o`) or adjust the `deployment` field in index.html to match your configured alias, then redeploy the project.'
+                        ].join(' ');
                     }
 
                     throw new Error(`API Error: ${errorMsg}`);
