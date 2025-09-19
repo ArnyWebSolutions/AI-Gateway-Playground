@@ -157,18 +157,24 @@
                 if (window.innerWidth >= 768) {
                     sidebarEl.style.width = 'auto';
 
-                    const filtersWidth = modelFiltersEl.offsetWidth;
+                    const filterButtons = modelFiltersEl.querySelectorAll('.filter-btn');
 
-                    if (filtersWidth > 0) {
-                        const sidebarStyles = window.getComputedStyle(sidebarEl);
-                        const paddingLeft = parseFloat(sidebarStyles.paddingLeft) || 0;
-                        const paddingRight = parseFloat(sidebarStyles.paddingRight) || 0;
-                        const borderLeft = parseFloat(sidebarStyles.borderLeftWidth) || 0;
-                        const borderRight = parseFloat(sidebarStyles.borderRightWidth) || 0;
-                        const totalWidth = filtersWidth + paddingLeft + paddingRight + borderLeft + borderRight;
+                    if (filterButtons.length > 0) {
+                        const firstButtonRect = filterButtons[0].getBoundingClientRect();
+                        const lastButtonRect = filterButtons[filterButtons.length - 1].getBoundingClientRect();
+                        const filtersWidth = lastButtonRect.right - firstButtonRect.left;
 
-                        sidebarEl.style.width = `${totalWidth}px`;
-                        return;
+                        if (filtersWidth > 0) {
+                            const sidebarStyles = window.getComputedStyle(sidebarEl);
+                            const paddingLeft = parseFloat(sidebarStyles.paddingLeft) || 0;
+                            const paddingRight = parseFloat(sidebarStyles.paddingRight) || 0;
+                            const borderLeft = parseFloat(sidebarStyles.borderLeftWidth) || 0;
+                            const borderRight = parseFloat(sidebarStyles.borderRightWidth) || 0;
+                            const totalWidth = Math.ceil(filtersWidth + paddingLeft + paddingRight + borderLeft + borderRight);
+
+                            sidebarEl.style.width = `${totalWidth}px`;
+                            return;
+                        }
                     }
                 }
 
