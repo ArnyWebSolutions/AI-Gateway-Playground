@@ -114,20 +114,33 @@ export default async function handler(req, res) {
       });
 
       const payloadText = await response.text();
-      let data = {};
+      let data = null;
+      let parseError = null;
 
       if (payloadText) {
         try {
           data = JSON.parse(payloadText);
-        } catch (parseError) {
-          throw new Error('API Error: Received an invalid response from the gateway.');
+        } catch (error) {
+          parseError = error;
+          console.warn('Gateway response was not valid JSON:', error);
         }
       }
 
       if (!response.ok) {
         const errorPayload = data?.error || {};
         const errorCode = errorPayload.code || errorPayload.type;
-        let errorMsg = errorPayload.message || payloadText || 'Unknown error from the gateway.';
+        let errorMsg = errorPayload.message || '';
+
+        if (!errorMsg) {
+          const trimmedText = payloadText?.trim();
+          if (trimmedText) {
+            errorMsg = trimmedText;
+          } else if (parseError) {
+            errorMsg = 'The gateway returned a non-JSON error payload.';
+          } else {
+            errorMsg = 'Unknown error from the gateway.';
+          }
+        }
 
         if (errorCode === 'DEPLOYMENT_NOT_FOUND' || (typeof errorMsg === 'string' && errorMsg.includes('DEPLOYMENT_NOT_FOUND'))) {
           errorMsg = 'Deployment alias "openai/gpt-4.1" was not found in your Vercel AI Gateway.';
@@ -136,9 +149,15 @@ export default async function handler(req, res) {
         return res.status(response.status).json({ error: { message: errorMsg } });
       }
 
-      text = data?.choices?.[0]?.message?.content || '';
-      usage = data?.usage || null;
-      finishReason = data?.choices?.[0]?.finish_reason || null;
+      if (data) {
+        text = data?.choices?.[0]?.message?.content || '';
+        usage = data?.usage || null;
+        finishReason = data?.choices?.[0]?.finish_reason || null;
+      } else {
+        text = payloadText?.trim() || '';
+        usage = null;
+        finishReason = null;
+      }
     } catch (fallbackError) {
       console.error('Gateway fallback request failed:', fallbackError);
       return res.status(500).json({ error: { message: fallbackError.message } });
