@@ -26,9 +26,21 @@
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
             background: #6b7280; /* gray-500 */
         }
+        .model-card {
+            outline: none;
+            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .model-card:focus-visible {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.45);
+        }
         .model-card-active {
             border-color: #3b82f6 !important; /* blue-500 */
-            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+            background: rgba(37, 99, 235, 0.18);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.45);
+        }
+        .model-card-active .text-gray-400 {
+            color: #dbeafe !important;
         }
         /* Hide default file input */
         #fileInput {
@@ -144,6 +156,8 @@
 
             // --- DOM ELEMENTS ---
             const modelListEl = document.getElementById('modelList');
+            modelListEl.setAttribute('role', 'listbox');
+            modelListEl.setAttribute('aria-label', 'Available models');
             const modelSearchEl = document.getElementById('modelSearch');
             const providerFilterEl = document.getElementById('providerFilter');
             const modelFiltersEl = document.getElementById('modelFilters');
@@ -156,6 +170,8 @@
             const attachFileButton = document.getElementById('attachFileButton');
             const fileInput = document.getElementById('fileInput');
             const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+            const apiKeyAlertEl = document.getElementById('apiKeyAlert');
+            const defaultMessagePlaceholder = messageInputEl.placeholder;
 
             const adjustSidebarWidth = () => {
                 if (!sidebarEl || !modelFiltersEl) return;
@@ -224,31 +240,71 @@
             ];
 
             // --- RENDER FUNCTIONS ---
+            const focusSelectedModelCard = () => {
+                if (!state.selectedModel) return;
+                const selectedCard = modelListEl.querySelector(`[data-model-id="${state.selectedModel.id}"]`);
+                if (selectedCard) {
+                    selectedCard.focus();
+                }
+            };
+
             const renderModels = () => {
                 modelListEl.innerHTML = '';
+                let activeDescendant = null;
                 state.filteredModels.forEach(model => {
+                    const isSelected = state.selectedModel?.id === model.id;
                     const card = document.createElement('div');
-                    card.className = `model-card p-3 border border-gray-700 rounded-lg cursor-pointer hover:bg-gray-800/80 transition ${state.selectedModel?.id === model.id ? 'model-card-active' : ''}`;
+                    const baseClasses = 'model-card p-3 border rounded-lg cursor-pointer transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900';
+                    const stateClasses = isSelected ? 'model-card-active border-blue-500' : 'border-gray-700 hover:bg-gray-800/80';
+                    card.className = `${baseClasses} ${stateClasses}`;
                     card.dataset.modelId = model.id;
-                    
+                    const safeModelId = `model-card-${model.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+                    card.id = safeModelId;
+                    card.setAttribute('role', 'option');
+                    card.setAttribute('aria-selected', isSelected);
+                    card.tabIndex = 0;
+                    if (isSelected) {
+                        activeDescendant = safeModelId;
+                    }
+
                     const typeColor = {
                         Chat: 'bg-blue-500/20 text-blue-300',
                         Image: 'bg-purple-500/20 text-purple-300',
                         Embedding: 'bg-green-500/20 text-green-300',
                     }[model.type] || 'bg-gray-500/20 text-gray-300';
+                    const selectionIndicator = isSelected ? `
+                                <span class="text-blue-300" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4">
+                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-7.25 7.25a1 1 0 01-1.414 0l-3-3a1 1 0 011.414-1.414L8.75 11.086l6.543-6.543a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                    </svg>
+                                </span>
+                            ` : '';
 
                     card.innerHTML = `
                         <div class="flex justify-between items-start">
                             <span class="font-semibold text-sm pr-2">${model.name}</span>
                             <div class="flex items-center space-x-2 flex-shrink-0">
                                 <span class="text-xs px-2 py-0.5 rounded-full ${typeColor}">${model.type}</span>
+                                ${selectionIndicator}
                             </div>
                         </div>
                         <p class="text-xs text-gray-400 mt-1">${model.provider}</p>
                     `;
                     card.addEventListener('click', () => handleModelSelect(model));
+                    card.addEventListener('keydown', (event) => {
+                        if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
+                            event.preventDefault();
+                            handleModelSelect(model);
+                        }
+                    });
                     modelListEl.appendChild(card);
                 });
+                if (activeDescendant) {
+                    modelListEl.setAttribute('aria-activedescendant', activeDescendant);
+                } else {
+                    modelListEl.removeAttribute('aria-activedescendant');
+                }
+                focusSelectedModelCard();
             };
             
             const renderChat = () => {
