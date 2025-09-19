@@ -30,7 +30,24 @@ export default async function handler(req, res) {
       body: JSON.stringify(payload)
     });
 
-    const data = await vercelAIResponse.json();
+    const contentType = vercelAIResponse.headers.get('content-type') || '';
+    const responseText = await vercelAIResponse.text();
+    let data;
+
+    if (contentType.includes('application/json')) {
+      if (responseText) {
+        try {
+          data = JSON.parse(responseText);
+        } catch (parseError) {
+          data = { error: { message: responseText } };
+        }
+      } else {
+        data = {};
+      }
+    } else {
+      const message = responseText || 'Received non-JSON response from AI Gateway.';
+      data = { error: { message } };
+    }
 
     // Forward the status and response from the AI Gateway
     return res.status(vercelAIResponse.status).json(data);
