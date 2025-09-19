@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Gateway Playground</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for model list and chat */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1f2937; /* gray-800 */
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #4b5563; /* gray-600 */
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #6b7280; /* gray-500 */
+        }
+        .model-card-active {
+            border-color: #3b82f6 !important; /* blue-500 */
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+        }
+        /* Hide default file input */
+        #fileInput {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 flex h-screen">
+
+    <!-- App Container -->
+    <div id="app" class="flex flex-col md:flex-row w-full h-full">
+
+        <!-- Left Sidebar: Models and Settings -->
+        <aside class="w-full md:w-1/3 lg:w-1/4 bg-gray-900 border-r border-gray-700/50 flex flex-col p-4 space-y-4">
+            <header class="flex items-center space-x-2">
+                <svg class="w-8 h-8 text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12.75 3.03v.568c0 .334.148.65.405.864l1.068.89c.442.369.535 1.01.216 1.49l-.51.766a2.25 2.25 0 01-1.161.886l-.143.048a1.107 1.107 0 00-.57 1.664c.369.555.169 1.307-.427 1.605L9 13.125l.423 1.059a.956.956 0 01-1.652.928l-.679-.906a1.125 1.125 0 00-1.906.172L4.5 15.75l-.612.153a1.125 1.125 0 01-1.299-.855c-.043-.233-.11-.462-.2-.692a2.25 2.25 0 01.352-1.616l.616-.622a.75.75 0 00-.02-1.06L3.437 9.125a1.125 1.125 0 011.09-1.468l.982.28a1.125 1.125 0 001.168-.963l.316-1.05a1.125 1.125 0 011.802-.95l.404.268c.36.24.816.24 1.176 0l.405-.268a1.125 1.125 0 011.802.95l.316 1.05a1.125 1.125 0 001.168.963l.982-.28a1.125 1.125 0 011.09 1.468l-1.025 1.025a.75.75 0 00-.02 1.06l.616.622a2.25 2.25 0 01.352 1.616c-.09.23-.157.459-.2.692a1.125 1.125 0 01-1.3.855l-.612-.153-1.03-1.03a.956.956 0 01-1.652-.928L9 13.125v-0.438c0-.334.148-.65.405-.864l1.068-.89c.442.369.535-1.01.216-1.49l-.51-.766a2.25 2.25 0 01-1.161-.886l-.143-.048a1.107 1.107 0 00-.57-1.664c-.369-.555-.169-1.307.427-1.605L12.75 3.03z" />
+                </svg>
+                <h1 class="text-xl font-bold">AI Gateway Playground</h1>
+            </header>
+
+            <!-- API Key Input -->
+            <div>
+                <label for="apiKey" class="text-sm font-medium text-gray-400">Vercel AI Gateway API Key</label>
+                <div class="relative mt-1">
+                    <input type="password" id="apiKey" placeholder="Enter your API key..." class="w-full bg-gray-800 border border-gray-600 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition pr-10">
+                    <button id="toggleApiKey" class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-gray-200">
+                        <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.432 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                        <svg id="eyeOffIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 hidden">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.243 4.243l-4.243-4.243" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Model Search and Filters -->
+            <div class="space-y-3">
+                <input type="text" id="modelSearch" placeholder="Search model..." class="w-full bg-gray-800 border border-gray-600 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                
+                <div>
+                    <label for="providerFilter" class="sr-only">Filter by provider</label>
+                    <select id="providerFilter" class="w-full bg-gray-800 border border-gray-600 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                        <!-- Options will be populated by JS -->
+                    </select>
+                </div>
+
+                <div id="modelFilters" class="flex items-center space-x-2">
+                    <button data-filter="All" class="filter-btn bg-blue-600 text-white px-3 py-1 rounded-md text-sm font-medium">All</button>
+                    <button data-filter="Chat" class="filter-btn bg-gray-700 hover:bg-gray-600 text-gray-300 px-3 py-1 rounded-md text-sm font-medium transition">Chat</button>
+                    <button data-filter="Image" class="filter-btn bg-gray-700 hover:bg-gray-600 text-gray-300 px-3 py-1 rounded-md text-sm font-medium transition">Image</button>
+                    <button data-filter="Embedding" class="filter-btn bg-gray-700 hover:bg-gray-600 text-gray-300 px-3 py-1 rounded-md text-sm font-medium transition">Embedding</button>
+                </div>
+            </div>
+
+            <!-- Model List -->
+            <div id="modelList" class="flex-grow overflow-y-auto custom-scrollbar pr-2 space-y-2">
+                <!-- Model cards will be injected here by JavaScript -->
+            </div>
+        </aside>
+
+        <!-- Right Side: Chat Interface -->
+        <main class="w-full md:w-2/3 lg:w-3/4 flex flex-col bg-gray-800/50 h-full">
+            <div id="chatContainer" class="flex-grow p-6 overflow-y-auto custom-scrollbar">
+                <!-- Welcome Message -->
+                <div id="welcomeMessage" class="flex items-start justify-center h-full">
+                    <div class="text-center p-8 rounded-lg max-w-md">
+                        <svg class="w-16 h-16 mx-auto text-gray-500 mb-4" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                           <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 15V21m3.75-18v1.5m0 15V21m-9-1.5h10.5a2.25 2.25 0 002.25-2.25V6.75a2.25 2.25 0 00-2.25-2.25H6.75A2.25 2.25 0 004.5 6.75v10.5a2.25 2.25 0 002.25 2.25z" />
+                        </svg>
+                        <h2 class="text-2xl font-bold text-gray-300">Welcome to the Playground</h2>
+                        <p class="mt-2 text-gray-400">
+                            Enter your API key, select a model from the left, and start a conversation.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Chat messages will be injected here -->
+            </div>
+            
+            <!-- Message Input Form -->
+            <div class="p-6 border-t border-gray-700/50">
+                 <!-- Image Preview -->
+                <div id="imagePreviewContainer" class="hidden mb-3"></div>
+                <form id="chatForm" class="flex items-end space-x-3">
+                    <input type="file" id="fileInput" accept="image/*">
+                    <button id="attachFileButton" type="button" class="p-2.5 bg-gray-700 hover:bg-gray-600 disabled:bg-gray-800 disabled:cursor-not-allowed disabled:text-gray-500 text-gray-300 rounded-lg transition" title="Attach Image">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
+                          <path fill-rule="evenodd" d="M18.97 3.659a2.25 2.25 0 00-3.182 0l-10.5 10.5a.75.75 0 001.06 1.06l10.5-10.5a.75.75 0 011.06 0l3 3a.75.75 0 01-1.06 1.06l-3-3a.75.75 0 00-1.06 0l-10.5 10.5a2.25 2.25 0 003.182 3.182l10.5-10.5a.75.75 0 00-1.06-1.06l-10.5 10.5a.75.75 0 01-1.06 0l-3-3a.75.75 0 011.06-1.06l3 3z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                    <textarea id="messageInput" rows="1" placeholder="Type your message..." class="flex-grow bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-base resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"></textarea>
+                    <button id="sendButton" type="submit" class="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white font-semibold rounded-lg p-2.5 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
+                            <path d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z" />
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- STATE MANAGEMENT ---
+            const state = {
+                models: [],
+                filteredModels: [],
+                selectedModel: null,
+                activeFilter: 'All',
+                activeProvider: 'All',
+                searchTerm: '',
+                chatHistory: [],
+                isLoading: false,
+                attachedFile: null, // { name: string, type: string, data: base64 string }
+            };
+
+            // --- DOM ELEMENTS ---
+            const modelListEl = document.getElementById('modelList');
+            const modelSearchEl = document.getElementById('modelSearch');
+            const providerFilterEl = document.getElementById('providerFilter');
+            const modelFiltersEl = document.getElementById('modelFilters');
+            const chatContainerEl = document.getElementById('chatContainer');
+            const welcomeMessageEl = document.getElementById('welcomeMessage');
+            const chatFormEl = document.getElementById('chatForm');
+            const messageInputEl = document.getElementById('messageInput');
+            const sendButtonEl = document.getElementById('sendButton');
+            const apiKeyEl = document.getElementById('apiKey');
+            const toggleApiKeyBtn = document.getElementById('toggleApiKey');
+            const eyeIcon = document.getElementById('eyeIcon');
+            const eyeOffIcon = document.getElementById('eyeOffIcon');
+            const attachFileButton = document.getElementById('attachFileButton');
+            const fileInput = document.getElementById('fileInput');
+            const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+
+
+            // --- MODEL DATA ---
+            // Sourced from https://vercel.com/ai-gateway/models
+            const allModels = [
+                // OpenAI
+                { id: "gpt-4o", name: "GPT-4o", provider: "OpenAI", type: "Chat", vision: true },
+                { id: "gpt-4-turbo", name: "GPT-4 Turbo", provider: "OpenAI", type: "Chat", vision: true },
+                { id: "gpt-4", name: "GPT-4", provider: "OpenAI", type: "Chat" },
+                { id: "gpt-3.5-turbo", name: "GPT-3.5 Turbo", provider: "OpenAI", type: "Chat" },
+                { id: "dall-e-3", name: "DALL·E 3", provider: "OpenAI", type: "Image" },
+                { id: "dall-e-2", name: "DALL·E 2", provider: "OpenAI", type: "Image" },
+                { id: "text-embedding-3-large", name: "Text Embedding 3 Large", provider: "OpenAI", type: "Embedding" },
+                { id: "text-embedding-3-small", name: "Text Embedding 3 Small", provider: "OpenAI", type: "Embedding" },
+                { id: "text-embedding-ada-002", name: "Text Embedding Ada 002", provider: "OpenAI", type: "Embedding" },
+                // Anthropic
+                { id: "claude-3-5-sonnet-20240620", name: "Claude 3.5 Sonnet", provider: "Anthropic", type: "Chat", vision: true },
+                { id: "claude-3-opus-20240229", name: "Claude 3 Opus", provider: "Anthropic", type: "Chat", vision: true },
+                { id: "claude-3-sonnet-20240229", name: "Claude 3 Sonnet", provider: "Anthropic", type: "Chat", vision: true },
+                { id: "claude-3-haiku-20240307", name: "Claude 3 Haiku", provider: "Anthropic", type: "Chat", vision: true },
+                // Google
+                { id: "gemini-1.5-pro-latest", name: "Gemini 1.5 Pro", provider: "Google", type: "Chat", vision: true },
+                { id: "gemini-pro", name: "Gemini Pro", provider: "Google", type: "Chat" },
+                { id: "gemini-pro-vision", name: "Gemini Pro Vision", provider: "Google", type: "Chat", vision: true },
+                // Cohere
+                { id: "command-r-plus", name: "Command R+", provider: "Cohere", type: "Chat" },
+                { id: "command-r", name: "Command R", provider: "Cohere", type: "Chat" },
+                { id: "command", name: "Command", provider: "Cohere", type: "Chat" },
+                { id: "command-light", name: "Command Light", provider: "Cohere", type: "Chat" },
+                { id: "embed-english-v3.0", name: "Embed English v3.0", provider: "Cohere", type: "Embedding" },
+                { id: "embed-multilingual-v3.0", name: "Embed Multilingual v3.0", provider: "Cohere", type: "Embedding" },
+                // Meta
+                { id: "llama-3.1-405b-reasoning", name: "Llama 3.1 405B", provider: "Meta", type: "Chat" },
+                { id: "llama-3.1-70b-versatile", name: "Llama 3.1 70B", provider: "Meta", type: "Chat" },
+                { id: "llama-3.1-8b-instant", name: "Llama 3.1 8B", provider: "Meta", type: "Chat" },
+                { id: "llama3-70b-8192", name: "Llama 3 70B", provider: "Meta", type: "Chat" },
+                { id: "llama3-8b-8192", name: "Llama 3 8B", provider: "Meta", type: "Chat" },
+                // Mistral
+                { id: "mistral-large-latest", name: "Mistral Large", provider: "Mistral", type: "Chat" },
+                { id: "mistral-medium", name: "Mistral Medium", provider: "Mistral", type: "Chat" },
+                { id: "mistral-small-latest", name: "Mistral Small", provider: "Mistral", type: "Chat" },
+                { id: "open-mistral-7b", name: "Mistral 7B", provider: "Mistral", type: "Chat" },
+                { id: "open-mixtral-8x7b", name: "Mixtral 8x7B", provider: "Mistral", type: "Chat" },
+                // Stability AI
+                { id: "stable-diffusion-xl-1024-v1-0", name: "Stable Diffusion XL", provider: "Stability AI", type: "Image" },
+            ];
+
+            // --- RENDER FUNCTIONS ---
+            const renderModels = () => {
+                modelListEl.innerHTML = '';
+                state.filteredModels.forEach(model => {
+                    const card = document.createElement('div');
+                    card.className = `model-card p-3 border border-gray-700 rounded-lg cursor-pointer hover:bg-gray-800/80 transition ${state.selectedModel?.id === model.id ? 'model-card-active' : ''}`;
+                    card.dataset.modelId = model.id;
+                    
+                    const typeColor = {
+                        Chat: 'bg-blue-500/20 text-blue-300',
+                        Image: 'bg-purple-500/20 text-purple-300',
+                        Embedding: 'bg-green-500/20 text-green-300',
+                    }[model.type] || 'bg-gray-500/20 text-gray-300';
+
+                    card.innerHTML = `
+                        <div class="flex justify-between items-start">
+                            <span class="font-semibold text-sm pr-2">${model.name}</span>
+                            <div class="flex items-center space-x-2 flex-shrink-0">
+                                <span class="text-xs px-2 py-0.5 rounded-full ${typeColor}">${model.type}</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">${model.provider}</p>
+                    `;
+                    card.addEventListener('click', () => handleModelSelect(model));
+                    modelListEl.appendChild(card);
+                });
+            };
+            
+            const renderChat = () => {
+                if (state.chatHistory.length === 0) {
+                     welcomeMessageEl.classList.remove('hidden');
+                } else {
+                    welcomeMessageEl.classList.add('hidden');
+                }
+
+                const messagesHtml = state.chatHistory.map(msg => msg.html).join('');
+                let loadingHtml = '';
+
+                if (state.isLoading) {
+                    loadingHtml = `
+                        <div class="flex items-start space-x-3 mt-4">
+                            <div class="flex-shrink-0 w-8 h-8 bg-gray-600 rounded-full flex items-center justify-center">
+                                <svg class="w-5 h-5 text-gray-300 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                            </div>
+                            <div class="bg-gray-700 rounded-lg p-3 max-w-xl">
+                                <p class="text-base">Thinking...</p>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                chatContainerEl.innerHTML = messagesHtml + loadingHtml;
+                chatContainerEl.scrollTop = chatContainerEl.scrollHeight;
+            };
+
+            const renderImagePreview = () => {
+                if (state.attachedFile) {
+                    imagePreviewContainer.innerHTML = `
+                        <div class="relative inline-block bg-gray-700 p-2 rounded-lg">
+                            <img src="${state.attachedFile.data}" alt="Image preview" class="h-20 w-20 object-cover rounded-md">
+                            <button id="removeImageBtn" class="absolute -top-2 -right-2 bg-red-600 hover:bg-red-700 text-white rounded-full p-0.5 w-6 h-6 flex items-center justify-center" title="Remove image">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" /></svg>
+                            </button>
+                        </div>
+                    `;
+                    imagePreviewContainer.classList.remove('hidden');
+                    document.getElementById('removeImageBtn').addEventListener('click', removeAttachedFile);
+                } else {
+                    imagePreviewContainer.innerHTML = '';
+                    imagePreviewContainer.classList.add('hidden');
+                }
+            }
+
+            const updateSendButton = () => {
+                const hasApiKey = apiKeyEl.value.trim().length > 0;
+                const hasModel = state.selectedModel !== null;
+                const hasMessage = messageInputEl.value.trim().length > 0;
+                const hasAttachment = state.attachedFile !== null;
+                sendButtonEl.disabled = !hasApiKey || !hasModel || (!hasMessage && !hasAttachment) || state.isLoading;
+                
+                // Also update the attachment button
+                attachFileButton.disabled = !hasModel || state.selectedModel.type !== 'Chat' || !state.selectedModel.vision;
+                if(attachFileButton.disabled) {
+                    attachFileButton.title = 'Select a vision-capable chat model to attach images';
+                } else {
+                    attachFileButton.title = 'Attach Image';
+                }
+            };
+
+            // --- EVENT HANDLERS ---
+            const toggleApiKeyVisibility = () => {
+                const isPassword = apiKeyEl.type === 'password';
+                apiKeyEl.type = isPassword ? 'text' : 'password';
+                eyeIcon.classList.toggle('hidden', isPassword);
+                eyeOffIcon.classList.toggle('hidden', !isPassword);
+            };
+            
+            const handleModelFilter = (e) => {
+                const target = e.target.closest('.filter-btn');
+                if (!target) return;
+
+                state.activeFilter = target.dataset.filter;
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.toggle('bg-blue-600', btn.dataset.filter === state.activeFilter);
+                    btn.classList.toggle('text-white', btn.dataset.filter === state.activeFilter);
+                    btn.classList.toggle('bg-gray-700', btn.dataset.filter !== state.activeFilter);
+                    btn.classList.toggle('hover:bg-gray-600', btn.dataset.filter !== state.activeFilter);
+                    btn.classList.toggle('text-gray-300', btn.dataset.filter !== state.activeFilter);
+                });
+                applyFilters();
+            };
+
+            const applyFilters = () => {
+                state.filteredModels = state.models.filter(model => {
+                    const matchesProvider = state.activeProvider === 'All' || model.provider === state.activeProvider;
+                    const matchesFilter = state.activeFilter === 'All' || model.type === state.activeFilter;
+                    const matchesSearch = model.name.toLowerCase().includes(state.searchTerm.toLowerCase()) || model.provider.toLowerCase().includes(state.searchTerm.toLowerCase());
+                    return matchesProvider && matchesFilter && matchesSearch;
+                });
+                renderModels();
+            };
+            
+            const handleModelSelect = (model) => {
+                state.selectedModel = model;
+                if (!model.vision) {
+                    removeAttachedFile();
+                }
+                updateSendButton();
+                renderModels(); // Re-render to show active state
+            };
+            
+            const handleFormSubmit = async (e) => {
+                e.preventDefault();
+                const userMessage = messageInputEl.value.trim();
+                if (state.isLoading || !state.selectedModel || (!userMessage && !state.attachedFile)) return;
+
+                // Add user message to chat
+                addUserMessage(userMessage, state.attachedFile);
+                messageInputEl.value = '';
+                messageInputEl.style.height = 'auto';
+                
+                const fileToSend = state.attachedFile;
+                removeAttachedFile(); // Clear attachment from UI immediately
+
+                state.isLoading = true;
+                updateSendButton();
+                renderChat();
+                
+                try {
+                    const response = await callAIGateway(userMessage, fileToSend);
+                    addBotMessage(response);
+                } catch (error) {
+                    addBotMessage({ error: error.message });
+                } finally {
+                    state.isLoading = false;
+                    updateSendButton();
+                    renderChat();
+                }
+            };
+            
+            const handleFileSelect = (e) => {
+                const file = e.target.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        state.attachedFile = {
+                            name: file.name,
+                            type: file.type,
+                            data: event.target.result
+                        };
+                        renderImagePreview();
+                        updateSendButton();
+                    };
+                    reader.readAsDataURL(file);
+                }
+                // Clear the input value to allow selecting the same file again
+                fileInput.value = ''; 
+            };
+            
+            const removeAttachedFile = () => {
+                state.attachedFile = null;
+                renderImagePreview();
+                updateSendButton();
+            };
+
+            // --- API LOGIC ---
+            const callAIGateway = async (prompt, file) => {
+                const apiKey = apiKeyEl.value;
+                const model = state.selectedModel;
+                
+                let endpoint = '';
+                let payload = {};
+
+                switch (model.type) {
+                    case 'Chat':
+                        endpoint = 'https://gateway.vercel.ai/v1/chat/completions';
+                        let messages = [];
+                        if (file) {
+                             messages.push({ 
+                                role: 'user', 
+                                content: [
+                                    { type: "text", text: prompt },
+                                    { type: "image_url", image_url: { url: file.data } }
+                                ]
+                            });
+                        } else {
+                            messages.push({ role: 'user', content: prompt });
+                        }
+                        payload = {
+                            model: model.id,
+                            messages: messages,
+                        };
+                        break;
+                    case 'Image':
+                        endpoint = 'https://gateway.vercel.ai/v1/images/generations';
+                        payload = {
+                            model: model.id,
+                            prompt: prompt,
+                            n: 1,
+                            size: "1024x1024"
+                        };
+                        break;
+                    case 'Embedding':
+                        endpoint = 'https://gateway.vercel.ai/v1/embeddings';
+                        payload = {
+                            model: model.id,
+                            input: prompt
+                        };
+                        break;
+                    default:
+                        throw new Error(`Unsupported model type: ${model.type}`);
+                }
+
+                const proxyUrl = 'https://corsproxy.io/?';
+                const proxiedEndpoint = `${proxyUrl}${encodeURIComponent(endpoint)}`;
+
+                const response = await fetch(proxiedEndpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                const responseText = await response.text();
+
+                if (!response.ok) {
+                    let errorMsg = `HTTP Error ${response.status}: ${response.statusText}.`;
+                    try {
+                        const errorJson = JSON.parse(responseText);
+                        errorMsg += ` Details: ${errorJson.error?.message || responseText}`;
+                    } catch (e) {
+                        errorMsg += ` Details: ${responseText}`;
+                    }
+                     if (responseText.includes('DEPLOYMENT_NOT_FOUND')) {
+                        errorMsg += '\n\nNote: This "Deployment Not Found" error can occur when calling the Vercel AI Gateway from the client-side. In a real-world application, these API calls should be made from a server backend to avoid CORS and other browser-related issues.';
+                    }
+                    throw new Error(errorMsg);
+                }
+                
+                try {
+                    const data = JSON.parse(responseText);
+                    if (data.error) {
+                        throw new Error(data.error.message);
+                    }
+                    return data;
+                } catch (e) {
+                    throw new Error(`Failed to parse JSON response: ${e.message}. Response was: ${responseText}`);
+                }
+            };
+
+            // --- CHAT MESSAGE HELPERS ---
+            const addUserMessage = (text, file) => {
+                if (state.chatHistory.length === 0) {
+                     welcomeMessageEl.classList.add('hidden');
+                }
+                let imageHtml = '';
+                if(file) {
+                    imageHtml = `<img src="${file.data}" alt="${file.name}" class="mt-2 rounded-lg max-w-xs max-h-48 object-contain">`;
+                }
+
+                state.chatHistory.push({
+                    role: 'user',
+                    html: `
+                        <div class="flex items-start space-x-3 mt-4 justify-end">
+                            <div class="bg-blue-600 text-white rounded-lg p-3 max-w-xl">
+                                <p class="text-base whitespace-pre-wrap">${text.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>
+                                ${imageHtml}
+                            </div>
+                            <div class="flex-shrink-0 w-8 h-8 bg-gray-600 rounded-full flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-gray-300"><path fill-rule="evenodd" d="M7.5 6a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM3.751 20.105a8.25 8.25 0 0116.498 0 .75.75 0 01-.437.695A18.683 18.683 0 0112 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 01-.437-.695z" clip-rule="evenodd" /></svg>
+                            </div>
+                        </div>
+                    `
+                });
+            };
+
+            const addBotMessage = (response) => {
+                let contentHtml = '';
+                if (response.error) {
+                    contentHtml = `<p class="text-red-400"><strong>Error:</strong> <span class="whitespace-pre-wrap">${response.error.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span></p>`;
+                } else {
+                    const modelType = state.selectedModel.type;
+                    if (modelType === 'Chat') {
+                        contentHtml = `<p class="text-base whitespace-pre-wrap">${response.choices[0].message.content.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>`;
+                    } else if (modelType === 'Image') {
+                        const imageUrl = response.data[0].url;
+                        contentHtml = `<img src="${imageUrl}" alt="Generated image" class="rounded-lg max-w-sm mt-2">`;
+                    } else if (modelType === 'Embedding') {
+                        const vector = response.data[0].embedding;
+                        contentHtml = `
+                            <p class="font-semibold text-green-300 mb-1">Embedding Vector Generated</p>
+                            <pre class="bg-gray-800 p-2 rounded-md text-xs overflow-x-auto custom-scrollbar"><code>[${vector.slice(0, 5).join(', ')}, ...] (${vector.length} dimensions)</code></pre>
+                        `;
+                    }
+                }
+
+                state.chatHistory.push({
+                    role: 'bot',
+                    html: `
+                        <div class="flex items-start space-x-3 mt-4">
+                            <div class="flex-shrink-0 w-8 h-8 bg-gray-600 rounded-full flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-gray-300"><path d="M16.494 6.363a8.963 8.963 0 00-4.494-1.113 8.963 8.963 0 00-4.494 1.113 9.012 9.012 0 00-3.006 3.006 8.963 8.963 0 00-1.113 4.494 8.963 8.963 0 001.113 4.494 9.012 9.012 0 003.006 3.006 8.963 8.963 0 004.494 1.113 8.963 8.963 0 004.494-1.113 9.012 9.012 0 003.006-3.006 8.963 8.963 0 001.113-4.494 8.963 8.963 0 00-1.113-4.494 9.012 9.012 0 00-3.006-3.006zM12 1.5A10.5 10.5 0 1022.5 12 10.512 10.512 0 0012 1.5zM8.25 10.5a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0zm6 0a1.5 1.5 0 113 0 1.5 1.5 0 01-3 0z" /></svg>
+                            </div>
+                            <div class="bg-gray-700 rounded-lg p-3 max-w-xl">
+                                ${contentHtml}
+                            </div>
+                        </div>
+                    `
+                });
+            };
+
+            // --- INITIALIZATION ---
+            function init() {
+                state.models = allModels;
+                state.filteredModels = allModels;
+
+                const providers = ['All', ...new Set(allModels.map(model => model.provider))];
+                providerFilterEl.innerHTML = providers.map(p => `<option value="${p}">${p === 'All' ? 'All Providers' : p}</option>`).join('');
+
+                renderModels();
+                updateSendButton();
+
+                // Add event listeners
+                modelSearchEl.addEventListener('input', (e) => {
+                    state.searchTerm = e.target.value;
+                    applyFilters();
+                });
+                providerFilterEl.addEventListener('change', (e) => {
+                    state.activeProvider = e.target.value;
+                    applyFilters();
+                });
+                modelFiltersEl.addEventListener('click', handleModelFilter);
+                chatFormEl.addEventListener('submit', handleFormSubmit);
+                [apiKeyEl, messageInputEl].forEach(el => el.addEventListener('input', updateSendButton));
+
+                toggleApiKeyBtn.addEventListener('click', toggleApiKeyVisibility);
+                attachFileButton.addEventListener('click', () => fileInput.click());
+                fileInput.addEventListener('change', handleFileSelect);
+
+                messageInputEl.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        chatFormEl.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+                    }
+                });
+                
+                // Auto-resize textarea
+                messageInputEl.addEventListener('input', () => {
+                    messageInputEl.style.height = 'auto';
+                    const newHeight = Math.min(messageInputEl.scrollHeight, 200); // Max height of 200px
+                    messageInputEl.style.height = (newHeight) + 'px';
+                });
+            }
+
+            init();
+        });
+    </script>
+</body>
+</html>
+
