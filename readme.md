@@ -57,3 +57,15 @@ Ensure the variable is available to all environments (Production, Preview, and D
 Redeploy your project for the new environment variable to take effect. You can do this from the "Deployments" tab by clicking the three dots on the latest deployment and selecting "Redeploy".
 
 That's it! Your playground is now live and securely configured.
+
+Keeping Model Aliases in Sync
+-----------------------------
+
+Each model listed in `index.html` now includes a `deployment` field. This value must match the deployment alias you configure for that model inside the [Vercel AI Gateway dashboard](https://vercel.com/ai-gateway). To keep the UI and your gateway configuration aligned:
+
+1. Create (or review) the deployment aliases you want to expose in the gateway. You can find them under **AI Gateway → [Your Gateway] → Deployments**.
+2. Open `index.html` and locate the `const allModels = [...]` section.
+3. Update the `deployment` value for each model so it exactly matches the alias from step 1. The `name`, `provider`, and `type` fields control what the UI displays, so you can keep their friendly values.
+4. Redeploy the project. The playground will now call the correct gateway deployment IDs while continuing to show the human-friendly model names.
+
+If you prefer to avoid editing the file for different environments, you can store your aliases in environment variables (for example `VERCEL_MODEL_ALIAS_GPT4O`) and inject them during your deployment process before shipping `index.html`.
