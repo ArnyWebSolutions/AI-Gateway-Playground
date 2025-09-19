@@ -217,7 +217,7 @@
             // value below before deploying.
             const allModels = [
                 // OpenAI
-                { id: "gpt-4o", deployment: "openai/gpt-4o", name: "GPT-4o", provider: "OpenAI", type: "Chat", vision: true },
+                { id: "openai/gpt-4o", deployment: "openai/gpt-4o", name: "GPT-4o", provider: "OpenAI", type: "Chat", vision: true },
                 { id: "gpt-4-turbo", deployment: "openai/gpt-4-turbo", name: "GPT-4 Turbo", provider: "OpenAI", type: "Chat", vision: true },
                 { id: "gpt-4", deployment: "openai/gpt-4", name: "GPT-4", provider: "OpenAI", type: "Chat" },
                 { id: "gpt-3.5-turbo", deployment: "openai/gpt-3.5-turbo", name: "GPT-3.5 Turbo", provider: "OpenAI", type: "Chat" },
@@ -606,9 +606,7 @@
                     if (errorCode === 'DEPLOYMENT_NOT_FOUND' || errorMsg?.includes('DEPLOYMENT_NOT_FOUND')) {
                         const missingDeployment = model?.deployment || model?.id || 'unknown';
                         errorMsg = [
-                            `Deployment alias "${missingDeployment}" was not found in your Vercel AI Gateway.`,
-                            'Rename the deployment in the AI Gateway dashboard so its alias matches this value (for example `openai/gpt-4o`),',
-                            'or update the `deployment` field in index.html to use your configured alias (such as `gpt-4o` if you removed the provider prefix), then redeploy the project.'
+                            `Deployment alias "${missingDeployment}" was not found in your Vercel AI Gateway.`
                         ].join(' ');
                     }
 
@@ -728,4 +726,5 @@
     </script>
 </body>
 </html>
+
 
