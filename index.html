@@ -154,6 +154,8 @@
                 hasApiKey: null,
             };
 
+            const defaultMessagePlaceholder = 'Type your message…';
+
             // --- DOM ELEMENTS ---
             const modelListEl = document.getElementById('modelList');
             const apiKeyAlertEl = document.getElementById('apiKeyAlert');
@@ -171,7 +173,6 @@
             const attachFileButton = document.getElementById('attachFileButton');
             const fileInput = document.getElementById('fileInput');
             const imagePreviewContainer = document.getElementById('imagePreviewContainer');
-            const defaultMessagePlaceholder = messageInputEl.placeholder;
 
             const adjustSidebarWidth = () => {
                 if (!sidebarEl || !modelFiltersEl) return;
