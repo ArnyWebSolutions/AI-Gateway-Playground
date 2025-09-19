@@ -54,7 +54,7 @@
     <div id="app" class="flex flex-col md:flex-row w-full h-full">
 
         <!-- Left Sidebar: Models and Settings -->
-        <aside id="sidebar" class="w-full md:w-auto md:flex-shrink-0 bg-gray-900 border-r border-gray-700/50 flex flex-col p-4 space-y-4">
+                <aside id="sidebar" class="w-full md:w-80 md:flex-shrink-0 bg-gray-900 border-r border-gray-700/50 flex flex-col p-4 space-y-4">
             <header class="flex items-center space-x-2">
                 <svg class="w-8 h-8 text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12.75 3.03v.568c0 .334.148.65.405.864l1.068.89c.442.369.535 1.01.216 1.49l-.51.766a2.25 2.25 0 01-1.161.886l-.143.048a1.107 1.107 0 00-.57 1.664c.369.555.169 1.307-.427 1.605L9 13.125l.423 1.059a.956.956 0 01-1.652.928l-.679-.906a1.125 1.125 0 00-1.906.172L4.5 15.75l-.612.153a1.125 1.125 0 01-1.299-.855c-.043-.233-.11-.462-.2-.692a2.25 2.25 0 01.352-1.616l.616-.622a.75.75 0 00-.02-1.06L3.437 9.125a1.125 1.125 0 011.09-1.468l.982.28a1.125 1.125 0 001.168-.963l.316-1.05a1.125 1.125 0 011.802-.95l.404.268c.36.24.816.24 1.176 0l.405-.268a1.125 1.125 0 011.802.95l.316 1.05a1.125 1.125 0 001.168.963l.982-.28a1.125 1.125 0 011.09 1.468l-1.025 1.025a.75.75 0 00-.02 1.06l.616.622a2.25 2.25 0 01.352 1.616c-.09.23-.157.459-.2.692a1.125 1.125 0 01-1.3.855l-.612-.153-1.03-1.03a.956.956 0 01-1.652-.928L9 13.125v-0.438c0-.334.148-.65.405-.864l1.068-.89c.442.369.535-1.01.216-1.49l-.51-.766a2.25 2.25 0 01-1.161-.886l-.143-.048a1.107 1.107 0 00-.57-1.664c-.369-.555-.169-1.307.427-1.605L12.75 3.03z" />
@@ -72,28 +72,11 @@
                 </span>
             </div>
 
-            <!-- Model Search and Filters -->
-            <div class="space-y-3">
-                <input type="text" id="modelSearch" placeholder="Search model..." class="w-full bg-gray-800 border border-gray-600 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
-                
-                <div>
-                    <label for="providerFilter" class="sr-only">Filter by provider</label>
-                    <select id="providerFilter" class="w-full bg-gray-800 border border-gray-600 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
-                        <!-- Options will be populated by JS -->
-                    </select>
-                </div>
-
-                <div id="modelFilters" class="flex items-center space-x-2">
-                    <button data-filter="All" class="filter-btn bg-blue-600 text-white px-3 py-1 rounded-md text-sm font-medium">All</button>
-                    <button data-filter="Chat" class="filter-btn bg-gray-700 hover:bg-gray-600 text-gray-300 px-3 py-1 rounded-md text-sm font-medium transition">Chat</button>
-                    <button data-filter="Image" class="filter-btn bg-gray-700 hover:bg-gray-600 text-gray-300 px-3 py-1 rounded-md text-sm font-medium transition">Image</button>
-                    <button data-filter="Embedding" class="filter-btn bg-gray-700 hover:bg-gray-600 text-gray-300 px-3 py-1 rounded-md text-sm font-medium transition">Embedding</button>
-                </div>
-            </div>
-
-            <!-- Model List -->
-            <div id="modelList" class="flex-grow overflow-y-auto custom-scrollbar pr-2 space-y-2">
-                <!-- Model cards will be injected here by JavaScript -->
+            <!-- Model selection UI disabled for simplified test -->
+            <div class="bg-gray-800/60 border border-gray-700/80 rounded-lg p-4 text-sm text-gray-300 space-y-2">
+                <p class="font-semibold text-gray-100">Simplified test mode</p>
+                <p>This demo sends every prompt to <code class="bg-gray-900 px-1.5 py-0.5 rounded text-xs text-blue-300">openai/gpt-4.1</code> through the Vercel AI Gateway.</p>
+                <p>The model browsing and selection scripts have been commented out for now.</p>
             </div>
         </aside>
 
@@ -108,7 +91,7 @@
                         </svg>
                         <h2 class="text-2xl font-bold text-gray-300">Welcome to the Playground</h2>
                         <p class="mt-2 text-gray-400">
-                           Select a model from the left and start a conversation.
+                           Enter a prompt below to run the GPT-4.1 test via the Vercel AI Gateway.
                         </p>
                     </div>
                 </div>
@@ -118,15 +101,16 @@
             
             <!-- Message Input Form -->
             <div class="p-6 border-t border-gray-700/50">
-                 <!-- Image Preview -->
-                <div id="imagePreviewContainer" class="hidden mb-3"></div>
+                <!-- Image attachments disabled for simplified test -->
+                <!-- <div id="imagePreviewContainer" class="hidden mb-3"></div> -->
                 <form id="chatForm" class="flex items-end space-x-3">
-                    <input type="file" id="fileInput" accept="image/*">
-                    <button id="attachFileButton" type="button" class="p-2.5 bg-gray-700 hover:bg-gray-600 disabled:bg-gray-800 disabled:cursor-not-allowed disabled:text-gray-500 text-gray-300 rounded-lg transition" title="Attach Image">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
-                          <path fill-rule="evenodd" d="M18.97 3.659a2.25 2.25 0 00-3.182 0l-10.5 10.5a.75.75 0 001.06 1.06l10.5-10.5a.75.75 0 011.06 0l3 3a.75.75 0 01-1.06 1.06l-3-3a.75.75 0 00-1.06 0l-10.5 10.5a2.25 2.25 0 003.182 3.182l10.5-10.5a.75.75 0 00-1.06-1.06l-10.5 10.5a.75.75 0 01-1.06 0l-3-3a.75.75 0 011.06-1.06l3 3z" clip-rule="evenodd" />
-                        </svg>
-                    </button>
+                    <!-- File attachment controls disabled for simplified test -->
+                    <!-- <input type="file" id="fileInput" accept="image/*"> -->
+                    <!-- <button id="attachFileButton" type="button" class="p-2.5 bg-gray-700 hover:bg-gray-600 disabled:bg-gray-800 disabled:cursor-not-allowed disabled:text-gray-500 text-gray-300 rounded-lg transition" title="Attach Image"> -->
+                    <!--     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"> -->
+                    <!--       <path fill-rule="evenodd" d="M18.97 3.659a2.25 2.25 0 00-3.182 0l-10.5 10.5a.75.75 0 001.06 1.06l10.5-10.5a.75.75 0 011.06 0l3 3a.75.75 0 01-1.06 1.06l-3-3a.75.75 0 00-1.06 0l-10.5 10.5a2.25 2.25 0 003.182 3.182l10.5-10.5a.75.75 0 00-1.06-1.06l-10.5 10.5a.75.75 0 01-1.06 0l-3-3a.75.75 0 011.06-1.06l3 3z" clip-rule="evenodd" /> -->
+                    <!--     </svg> -->
+                    <!-- </button> -->
                     <textarea id="messageInput" rows="1" placeholder="Type your message..." class="flex-grow bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-base resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition disabled:bg-gray-800 disabled:text-gray-500 disabled:cursor-not-allowed"></textarea>
                     <button id="sendButton" type="submit" class="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white font-semibold rounded-lg p-2.5 transition">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
@@ -140,195 +124,44 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // --- STATE MANAGEMENT ---
+            // Model selection UI logic has been disabled for this simplified GPT-4.1 test run.
             const state = {
-                models: [],
-                filteredModels: [],
-                selectedModel: null,
-                activeFilter: 'All',
-                activeProvider: 'All',
-                searchTerm: '',
                 chatHistory: [],
                 isLoading: false,
-                attachedFile: null, // { name: string, type: string, data: base64 string }
                 hasApiKey: null,
             };
 
             const defaultMessagePlaceholder = 'Type your message…';
 
-            // --- DOM ELEMENTS ---
-            const modelListEl = document.getElementById('modelList');
             const apiKeyAlertEl = document.getElementById('apiKeyAlert');
-            modelListEl.setAttribute('role', 'listbox');
-            modelListEl.setAttribute('aria-label', 'Available models');
-            const modelSearchEl = document.getElementById('modelSearch');
-            const providerFilterEl = document.getElementById('providerFilter');
-            const modelFiltersEl = document.getElementById('modelFilters');
-            const sidebarEl = document.getElementById('sidebar');
             const chatContainerEl = document.getElementById('chatContainer');
             const welcomeMessageEl = document.getElementById('welcomeMessage');
             const chatFormEl = document.getElementById('chatForm');
             const messageInputEl = document.getElementById('messageInput');
             const sendButtonEl = document.getElementById('sendButton');
-            const attachFileButton = document.getElementById('attachFileButton');
-            const fileInput = document.getElementById('fileInput');
-            const imagePreviewContainer = document.getElementById('imagePreviewContainer');
 
-            const adjustSidebarWidth = () => {
-                if (!sidebarEl || !modelFiltersEl) return;
+            if (!chatContainerEl || !welcomeMessageEl || !chatFormEl || !messageInputEl || !sendButtonEl) {
+                console.error('Required chat elements are missing from the page.');
+                return;
+            }
 
-                if (window.innerWidth >= 768) {
-                    sidebarEl.style.width = 'auto';
+            const escapeHtml = (value = '') => String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
 
-                    const filterButtons = modelFiltersEl.querySelectorAll('.filter-btn');
-
-                    if (filterButtons.length > 0) {
-                        const firstButtonRect = filterButtons[0].getBoundingClientRect();
-                        const lastButtonRect = filterButtons[filterButtons.length - 1].getBoundingClientRect();
-                        const filtersWidth = lastButtonRect.right - firstButtonRect.left;
-
-                        if (filtersWidth > 0) {
-                            const sidebarStyles = window.getComputedStyle(sidebarEl);
-                            const paddingLeft = parseFloat(sidebarStyles.paddingLeft) || 0;
-                            const paddingRight = parseFloat(sidebarStyles.paddingRight) || 0;
-                            const borderLeft = parseFloat(sidebarStyles.borderLeftWidth) || 0;
-                            const borderRight = parseFloat(sidebarStyles.borderRightWidth) || 0;
-                            const totalWidth = Math.ceil(filtersWidth + paddingLeft + paddingRight + borderLeft + borderRight);
-
-                            sidebarEl.style.width = `${totalWidth}px`;
-                            return;
-                        }
-                    }
+            const toDisplayText = (value) => {
+                if (value === null || value === undefined) {
+                    return '';
                 }
-
-                sidebarEl.style.width = '';
+                return typeof value === 'string' ? value : String(value);
             };
 
-            adjustSidebarWidth();
-            window.addEventListener('resize', adjustSidebarWidth);
-            window.addEventListener('load', adjustSidebarWidth);
-
-            // --- MODEL DATA ---
-            // Sourced from https://vercel.com/ai-gateway/models
-            // Update the `deployment` field to match your Vercel AI Gateway deployment aliases.
-            // By default these values include the provider prefix (for example `openai/gpt-4o`) to mirror the
-            // aliases created when you enable models in the AI Gateway dashboard. If you've customized your
-            // aliases to remove the prefix (such as just `gpt-4o`), update the corresponding `deployment`
-            // value below before deploying.
-            const allModels = [
-                // OpenAI
-                { id: "gpt-4o", deployment: "openai/gpt-4o", name: "GPT-4o", provider: "OpenAI", type: "Chat", vision: true },
-                { id: "gpt-4-turbo", deployment: "openai/gpt-4-turbo", name: "GPT-4 Turbo", provider: "OpenAI", type: "Chat", vision: true },
-                { id: "gpt-4", deployment: "openai/gpt-4", name: "GPT-4", provider: "OpenAI", type: "Chat" },
-                { id: "gpt-3.5-turbo", deployment: "openai/gpt-3.5-turbo", name: "GPT-3.5 Turbo", provider: "OpenAI", type: "Chat" },
-                { id: "dall-e-3", deployment: "openai/dall-e-3", name: "DALL·E 3", provider: "OpenAI", type: "Image" },
-                { id: "dall-e-2", deployment: "openai/dall-e-2", name: "DALL·E 2", provider: "OpenAI", type: "Image" },
-                { id: "text-embedding-3-large", deployment: "openai/text-embedding-3-large", name: "Text Embedding 3 Large", provider: "OpenAI", type: "Embedding" },
-                { id: "text-embedding-3-small", deployment: "openai/text-embedding-3-small", name: "Text Embedding 3 Small", provider: "OpenAI", type: "Embedding" },
-                { id: "text-embedding-ada-002", deployment: "openai/text-embedding-ada-002", name: "Text Embedding Ada 002", provider: "OpenAI", type: "Embedding" },
-                // Anthropic
-                { id: "claude-3-5-sonnet-20240620", deployment: "anthropic/claude-3-5-sonnet-20240620", name: "Claude 3.5 Sonnet", provider: "Anthropic", type: "Chat", vision: true },
-                { id: "claude-3-opus-20240229", deployment: "anthropic/claude-3-opus-20240229", name: "Claude 3 Opus", provider: "Anthropic", type: "Chat", vision: true },
-                { id: "claude-3-sonnet-20240229", deployment: "anthropic/claude-3-sonnet-20240229", name: "Claude 3 Sonnet", provider: "Anthropic", type: "Chat", vision: true },
-                { id: "claude-3-haiku-20240307", deployment: "anthropic/claude-3-haiku-20240307", name: "Claude 3 Haiku", provider: "Anthropic", type: "Chat", vision: true },
-                // Google
-                { id: "gemini-1.5-pro-latest", deployment: "google/gemini-1.5-pro-latest", name: "Gemini 1.5 Pro", provider: "Google", type: "Chat", vision: true },
-                { id: "gemini-pro", deployment: "google/gemini-pro", name: "Gemini Pro", provider: "Google", type: "Chat" },
-                { id: "gemini-pro-vision", deployment: "google/gemini-pro-vision", name: "Gemini Pro Vision", provider: "Google", type: "Chat", vision: true },
-                // Cohere
-                { id: "command-r-plus", deployment: "cohere/command-r-plus", name: "Command R+", provider: "Cohere", type: "Chat" },
-                { id: "command-r", deployment: "cohere/command-r", name: "Command R", provider: "Cohere", type: "Chat" },
-                { id: "command", deployment: "cohere/command", name: "Command", provider: "Cohere", type: "Chat" },
-                { id: "command-light", deployment: "cohere/command-light", name: "Command Light", provider: "Cohere", type: "Chat" },
-                { id: "embed-english-v3.0", deployment: "cohere/embed-english-v3.0", name: "Embed English v3.0", provider: "Cohere", type: "Embedding" },
-                { id: "embed-multilingual-v3.0", deployment: "cohere/embed-multilingual-v3.0", name: "Embed Multilingual v3.0", provider: "Cohere", type: "Embedding" },
-                // Meta
-                { id: "llama-3.1-405b-reasoning", deployment: "meta/llama-3.1-405b-reasoning", name: "Llama 3.1 405B", provider: "Meta", type: "Chat" },
-                { id: "llama-3.1-70b-versatile", deployment: "meta/llama-3.1-70b-versatile", name: "Llama 3.1 70B", provider: "Meta", type: "Chat" },
-                { id: "llama-3.1-8b-instant", deployment: "meta/llama-3.1-8b-instant", name: "Llama 3.1 8B", provider: "Meta", type: "Chat" },
-                { id: "llama3-70b-8192", deployment: "meta/llama3-70b-8192", name: "Llama 3 70B", provider: "Meta", type: "Chat" },
-                { id: "llama3-8b-8192", deployment: "meta/llama3-8b-8192", name: "Llama 3 8B", provider: "Meta", type: "Chat" },
-                // Mistral
-                { id: "mistral-large-latest", deployment: "mistral/mistral-large-latest", name: "Mistral Large", provider: "Mistral", type: "Chat" },
-                { id: "mistral-medium", deployment: "mistral/mistral-medium", name: "Mistral Medium", provider: "Mistral", type: "Chat" },
-                { id: "mistral-small-latest", deployment: "mistral/mistral-small-latest", name: "Mistral Small", provider: "Mistral", type: "Chat" },
-                { id: "open-mistral-7b", deployment: "mistral/open-mistral-7b", name: "Mistral 7B", provider: "Mistral", type: "Chat" },
-                { id: "open-mixtral-8x7b", deployment: "mistral/open-mixtral-8x7b", name: "Mixtral 8x7B", provider: "Mistral", type: "Chat" },
-                // Stability AI
-                { id: "stable-diffusion-xl-1024-v1-0", deployment: "stability-ai/stable-diffusion-xl-1024-v1-0", name: "Stable Diffusion XL", provider: "Stability AI", type: "Image" },
-            ];
-
-            // --- RENDER FUNCTIONS ---
-            const focusSelectedModelCard = () => {
-                if (!state.selectedModel) return;
-                const selectedCard = modelListEl.querySelector(`[data-model-id="${state.selectedModel.id}"]`);
-                if (selectedCard) {
-                    selectedCard.focus();
-                }
-            };
-
-            const renderModels = () => {
-                modelListEl.innerHTML = '';
-                let activeDescendant = null;
-                state.filteredModels.forEach(model => {
-                    const isSelected = state.selectedModel?.id === model.id;
-                    const card = document.createElement('div');
-                    const baseClasses = 'model-card p-3 border rounded-lg cursor-pointer transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900';
-                    const stateClasses = isSelected ? 'model-card-active border-blue-500' : 'border-gray-700 hover:bg-gray-800/80';
-                    card.className = `${baseClasses} ${stateClasses}`;
-                    card.dataset.modelId = model.id;
-                    const safeModelId = `model-card-${model.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
-                    card.id = safeModelId;
-                    card.setAttribute('role', 'option');
-                    card.setAttribute('aria-selected', isSelected);
-                    card.tabIndex = 0;
-                    if (isSelected) {
-                        activeDescendant = safeModelId;
-                    }
-
-                    const typeColor = {
-                        Chat: 'bg-blue-500/20 text-blue-300',
-                        Image: 'bg-purple-500/20 text-purple-300',
-                        Embedding: 'bg-green-500/20 text-green-300',
-                    }[model.type] || 'bg-gray-500/20 text-gray-300';
-                    const selectionIndicator = isSelected ? `
-                                <span class="text-blue-300" aria-hidden="true">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4">
-                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-7.25 7.25a1 1 0 01-1.414 0l-3-3a1 1 0 011.414-1.414L8.75 11.086l6.543-6.543a1 1 0 011.414 0z" clip-rule="evenodd" />
-                                    </svg>
-                                </span>
-                            ` : '';
-
-                    card.innerHTML = `
-                        <div class="flex justify-between items-start">
-                            <span class="font-semibold text-sm pr-2">${model.name}</span>
-                            <div class="flex items-center space-x-2 flex-shrink-0">
-                                <span class="text-xs px-2 py-0.5 rounded-full ${typeColor}">${model.type}</span>
-                                ${selectionIndicator}
-                            </div>
-                        </div>
-                        <p class="text-xs text-gray-400 mt-1">${model.provider}</p>
-                    `;
-                    card.addEventListener('click', () => handleModelSelect(model));
-                    card.addEventListener('keydown', (event) => {
-                        if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
-                            event.preventDefault();
-                            handleModelSelect(model);
-                        }
-                    });
-                    modelListEl.appendChild(card);
-                });
-                if (activeDescendant) {
-                    modelListEl.setAttribute('aria-activedescendant', activeDescendant);
-                } else {
-                    modelListEl.removeAttribute('aria-activedescendant');
-                }
-                focusSelectedModelCard();
-            };
-            
             const renderChat = () => {
                 if (state.chatHistory.length === 0) {
-                     welcomeMessageEl.classList.remove('hidden');
+                    welcomeMessageEl.classList.remove('hidden');
                 } else {
                     welcomeMessageEl.classList.add('hidden');
                 }
@@ -346,7 +179,7 @@
                                 </svg>
                             </div>
                             <div class="bg-gray-700 rounded-lg p-3 max-w-xl">
-                                <p class="text-base">Thinking...</p>
+                                <p class="text-base">Running test...</p>
                             </div>
                         </div>
                     `;
@@ -356,37 +189,14 @@
                 chatContainerEl.scrollTop = chatContainerEl.scrollHeight;
             };
 
-            const renderImagePreview = () => {
-                if (state.attachedFile) {
-                    imagePreviewContainer.innerHTML = `
-                        <div class="relative inline-block bg-gray-700 p-2 rounded-lg">
-                            <img src="${state.attachedFile.data}" alt="Image preview" class="h-20 w-20 object-cover rounded-md">
-                            <button id="removeImageBtn" class="absolute -top-2 -right-2 bg-red-600 hover:bg-red-700 text-white rounded-full p-0.5 w-6 h-6 flex items-center justify-center" title="Remove image">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="w-4 h-4"><path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" /></svg>
-                            </button>
-                        </div>
-                    `;
-                    imagePreviewContainer.classList.remove('hidden');
-                    document.getElementById('removeImageBtn').addEventListener('click', removeAttachedFile);
-                } else {
-                    imagePreviewContainer.innerHTML = '';
-                    imagePreviewContainer.classList.add('hidden');
-                }
-            }
-
             const updateSendButton = () => {
                 const hasApiKeyConfigured = state.hasApiKey !== false;
-                const hasModel = state.selectedModel !== null;
                 const hasMessage = messageInputEl.value.trim().length > 0;
-                const hasAttachment = state.attachedFile !== null;
-
-                const interactionDisabled = !hasApiKeyConfigured || !hasModel || state.isLoading;
+                const interactionDisabled = !hasApiKeyConfigured || state.isLoading;
 
                 messageInputEl.disabled = interactionDisabled;
                 if (!hasApiKeyConfigured) {
-                    messageInputEl.placeholder = 'Add your API key in the environment settings to start chatting.';
-                } else if (!hasModel) {
-                    messageInputEl.placeholder = 'Select a model to start chatting.';
+                    messageInputEl.placeholder = 'Add your API key in the environment settings to run the test.';
                 } else {
                     messageInputEl.placeholder = defaultMessagePlaceholder;
                 }
@@ -398,113 +208,11 @@
                     messageInputEl.classList.remove('cursor-not-allowed');
                 }
 
-                sendButtonEl.disabled = interactionDisabled || (!hasMessage && !hasAttachment);
-
-                const canAttach = hasApiKeyConfigured && hasModel && state.selectedModel.type === 'Chat' && state.selectedModel.vision && !state.isLoading;
-                attachFileButton.disabled = !canAttach;
-                fileInput.disabled = attachFileButton.disabled;
-
-                if (!hasApiKeyConfigured) {
-                    attachFileButton.title = 'Add your API key to enable attachments.';
-                } else if (!hasModel) {
-                    attachFileButton.title = 'Select a model to enable attachments.';
-                } else if (state.selectedModel.type !== 'Chat' || !state.selectedModel.vision) {
-                    attachFileButton.title = 'Select a vision-capable chat model to attach images';
-                } else if (state.isLoading) {
-                    attachFileButton.title = 'Please wait for the current response to finish.';
-                } else {
-                    attachFileButton.title = 'Attach Image';
-                }
-            };
-
-            // --- EVENT HANDLERS ---
-            const handleModelFilter = (e) => {
-                const target = e.target.closest('.filter-btn');
-                if (!target) return;
-
-                state.activeFilter = target.dataset.filter;
-                document.querySelectorAll('.filter-btn').forEach(btn => {
-                    btn.classList.toggle('bg-blue-600', btn.dataset.filter === state.activeFilter);
-                    btn.classList.toggle('text-white', btn.dataset.filter === state.activeFilter);
-                    btn.classList.toggle('bg-gray-700', btn.dataset.filter !== state.activeFilter);
-                    btn.classList.toggle('hover:bg-gray-600', btn.dataset.filter !== state.activeFilter);
-                    btn.classList.toggle('text-gray-300', btn.dataset.filter !== state.activeFilter);
-                });
-                applyFilters();
-            };
-
-            const applyFilters = () => {
-                state.filteredModels = state.models.filter(model => {
-                    const matchesProvider = state.activeProvider === 'All' || model.provider === state.activeProvider;
-                    const matchesFilter = state.activeFilter === 'All' || model.type === state.activeFilter;
-                    const matchesSearch = model.name.toLowerCase().includes(state.searchTerm.toLowerCase()) || model.provider.toLowerCase().includes(state.searchTerm.toLowerCase());
-                    return matchesProvider && matchesFilter && matchesSearch;
-                });
-                renderModels();
-            };
-            
-            const handleModelSelect = (model) => {
-                state.selectedModel = model;
-                if (!model.vision) {
-                    removeAttachedFile();
-                }
-                updateSendButton();
-                renderModels(); // Re-render to show active state
-            };
-            
-            const handleFormSubmit = async (e) => {
-                e.preventDefault();
-                const userMessage = messageInputEl.value.trim();
-                if (state.hasApiKey === false || state.isLoading || !state.selectedModel || (!userMessage && !state.attachedFile)) return;
-
-                addUserMessage(userMessage, state.attachedFile);
-                messageInputEl.value = '';
-                messageInputEl.style.height = 'auto';
-                
-                const fileToSend = state.attachedFile;
-                removeAttachedFile();
-
-                state.isLoading = true;
-                updateSendButton();
-                renderChat();
-                
-                try {
-                    const response = await callAIGateway(userMessage, fileToSend);
-                    addBotMessage(response);
-                } catch (error) {
-                    addBotMessage({ error: error.message });
-                } finally {
-                    state.isLoading = false;
-                    updateSendButton();
-                    renderChat();
-                }
-            };
-            
-            const handleFileSelect = (e) => {
-                const file = e.target.files[0];
-                if (file && file.type.startsWith('image/')) {
-                    const reader = new FileReader();
-                    reader.onload = (event) => {
-                        state.attachedFile = {
-                            name: file.name,
-                            type: file.type,
-                            data: event.target.result
-                        };
-                        renderImagePreview();
-                        updateSendButton();
-                    };
-                    reader.readAsDataURL(file);
-                }
-                fileInput.value = ''; 
-            };
-            
-            const removeAttachedFile = () => {
-                state.attachedFile = null;
-                renderImagePreview();
-                updateSendButton();
+                sendButtonEl.disabled = interactionDisabled || !hasMessage;
             };
 
             const updateApiKeyAlert = () => {
+                if (!apiKeyAlertEl) return;
                 if (state.hasApiKey === false) {
                     apiKeyAlertEl.classList.remove('hidden');
                     apiKeyAlertEl.setAttribute('aria-hidden', 'false');
@@ -531,108 +239,37 @@
                 updateSendButton();
             };
 
-            // --- API LOGIC ---
-            const callAIGateway = async (prompt, file) => {
-                const model = state.selectedModel;
-                
-                let gatewayEndpoint = '';
-                let gatewayPayload = {};
-
-                switch (model.type) {
-                    case 'Chat':
-                        gatewayEndpoint = 'https://gateway.vercel.ai/v1/chat/completions';
-                        let messages = [];
-                        if (file) {
-                             messages.push({ 
-                                role: 'user', 
-                                content: [
-                                    { type: "text", text: prompt },
-                                    { type: "image_url", image_url: { url: file.data } }
-                                ]
-                            });
-                        } else {
-                            messages.push({ role: 'user', content: prompt });
-                        }
-                        gatewayPayload = {
-                            model: model.deployment,
-                            messages: messages,
-                        };
-                        break;
-                    case 'Image':
-                        gatewayEndpoint = 'https://gateway.vercel.ai/v1/images/generations';
-                        gatewayPayload = {
-                            model: model.deployment,
-                            prompt: prompt,
-                            n: 1,
-                            size: "1024x1024"
-                        };
-                        break;
-                    case 'Embedding':
-                        gatewayEndpoint = 'https://gateway.vercel.ai/v1/embeddings';
-                        gatewayPayload = {
-                            model: model.deployment,
-                            input: prompt
-                        };
-                        break;
-                    default:
-                        throw new Error(`Unsupported model type: ${model.type}`);
-                }
-
-                // Call our own backend proxy
+            const callTestEndpoint = async (prompt) => {
                 const response = await fetch('/api/proxy', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({
-                        endpoint: gatewayEndpoint,
-                        payload: gatewayPayload
-                    })
+                    body: JSON.stringify({ prompt })
                 });
 
-                let data = null;
+                let data = {};
                 try {
                     data = await response.json();
-                } catch (parseError) {
-                    // The proxy should always return JSON, but guard against malformed responses.
-                    throw new Error('API Error: Received an invalid response from the proxy.');
+                } catch (error) {
+                    throw new Error('Received an invalid response from the server.');
                 }
 
                 if (!response.ok) {
-                    const errorPayload = data?.error || {};
-                    const errorCode = errorPayload.code || errorPayload.type;
-                    let errorMsg = errorPayload.message || JSON.stringify(data);
-
-                    if (errorCode === 'DEPLOYMENT_NOT_FOUND' || errorMsg?.includes('DEPLOYMENT_NOT_FOUND')) {
-                        const missingDeployment = model?.deployment || model?.id || 'unknown';
-                        errorMsg = [
-                            `Deployment alias "${missingDeployment}" was not found in your Vercel AI Gateway.`
-                        ].join(' ');
-                    }
-
-                    throw new Error(`API Error: ${errorMsg}`);
+                    const message = data?.error?.message || 'Unable to run the gateway test.';
+                    throw new Error(message);
                 }
 
                 return data;
             };
 
-            // --- CHAT MESSAGE HELPERS ---
-            const addUserMessage = (text, file) => {
-                if (state.chatHistory.length === 0) {
-                     welcomeMessageEl.classList.add('hidden');
-                }
-                let imageHtml = '';
-                if(file) {
-                    imageHtml = `<img src="${file.data}" alt="${file.name}" class="mt-2 rounded-lg max-w-xs max-h-48 object-contain">`;
-                }
-
+            const addUserMessage = (text) => {
                 state.chatHistory.push({
                     role: 'user',
                     html: `
                         <div class="flex items-start space-x-3 mt-4 justify-end">
                             <div class="bg-blue-600 text-white rounded-lg p-3 max-w-xl">
-                                <p class="text-base whitespace-pre-wrap">${text.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>
-                                ${imageHtml}
+                                <p class="text-base whitespace-pre-wrap">${escapeHtml(text)}</p>
                             </div>
                             <div class="flex-shrink-0 w-8 h-8 bg-gray-600 rounded-full flex items-center justify-center">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-gray-300"><path fill-rule="evenodd" d="M7.5 6a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM3.751 20.105a8.25 8.25 0 0116.498 0 .75.75 0 01-.437.695A18.683 18.683 0 0112 22.5c-2.786 0-5.433-.608-7.812-1.7a.75.75 0 01-.437-.695z" clip-rule="evenodd" /></svg>
@@ -642,24 +279,44 @@
                 });
             };
 
-            const addBotMessage = (response) => {
+            const addBotMessage = (payload) => {
                 let contentHtml = '';
-                if (response.error) {
-                    contentHtml = `<p class="text-red-400"><strong>Error:</strong> <span class="whitespace-pre-wrap">${response.error.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span></p>`;
+
+                if (payload && payload.error) {
+                    const errorMessage = toDisplayText(payload.error);
+                    contentHtml = `<p class="text-red-400"><strong>Error:</strong> <span class="whitespace-pre-wrap">${escapeHtml(errorMessage)}</span></p>`;
                 } else {
-                    const modelType = state.selectedModel.type;
-                    if (modelType === 'Chat') {
-                        contentHtml = `<p class="text-base whitespace-pre-wrap">${response.choices[0].message.content.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>`;
-                    } else if (modelType === 'Image') {
-                        const imageUrl = response.data[0].url;
-                        contentHtml = `<img src="${imageUrl}" alt="Generated image" class="rounded-lg max-w-sm mt-2">`;
-                    } else if (modelType === 'Embedding') {
-                        const vector = response.data[0].embedding;
-                        contentHtml = `
-                            <p class="font-semibold text-green-300 mb-1">Embedding Vector Generated</p>
-                            <pre class="bg-gray-800 p-2 rounded-md text-xs overflow-x-auto custom-scrollbar"><code>[${vector.slice(0, 5).join(', ')}, ...] (${vector.length} dimensions)</code></pre>
-                        `;
+                    const segments = [];
+                    const text = toDisplayText(payload?.text);
+                    if (text) {
+                        segments.push(`<p class="text-base whitespace-pre-wrap">${escapeHtml(text)}</p>`);
                     }
+
+                    if (payload?.usage) {
+                        let usageText = '';
+                        try {
+                            usageText = JSON.stringify(payload.usage, null, 2);
+                        } catch {
+                            usageText = toDisplayText(payload.usage);
+                        }
+                        segments.push(`
+                            <div class="mt-3 text-sm">
+                                <p class="font-semibold text-blue-300">Token usage</p>
+                                <pre class="bg-gray-800 p-2 rounded-md text-xs overflow-x-auto custom-scrollbar"><code>${escapeHtml(usageText)}</code></pre>
+                            </div>
+                        `);
+                    }
+
+                    const finishReason = toDisplayText(payload?.finishReason);
+                    if (finishReason) {
+                        segments.push(`<p class="text-sm text-gray-400 mt-3"><strong>Finish reason:</strong> ${escapeHtml(finishReason)}</p>`);
+                    }
+
+                    if (segments.length === 0) {
+                        segments.push(`<p class="text-base whitespace-pre-wrap text-gray-300">No text was returned.</p>`);
+                    }
+
+                    contentHtml = segments.join('');
                 }
 
                 state.chatHistory.push({
@@ -677,51 +334,52 @@
                 });
             };
 
-            // --- INITIALIZATION ---
-            function init() {
-                state.models = allModels;
-                state.filteredModels = allModels;
+            const handleFormSubmit = async (event) => {
+                event.preventDefault();
+                const userMessage = messageInputEl.value.trim();
+                if (state.hasApiKey === false || state.isLoading || userMessage.length === 0) {
+                    return;
+                }
 
-                const providers = ['All', ...new Set(allModels.map(model => model.provider))];
-                providerFilterEl.innerHTML = providers.map(p => `<option value="${p}">${p === 'All' ? 'All Providers' : p}</option>`).join('');
+                addUserMessage(userMessage);
+                messageInputEl.value = '';
+                messageInputEl.style.height = 'auto';
 
-                renderModels();
+                state.isLoading = true;
                 updateSendButton();
+                renderChat();
 
-                // Add event listeners
-                modelSearchEl.addEventListener('input', (e) => {
-                    state.searchTerm = e.target.value;
-                    applyFilters();
-                });
-                providerFilterEl.addEventListener('change', (e) => {
-                    state.activeProvider = e.target.value;
-                    applyFilters();
-                });
-                modelFiltersEl.addEventListener('click', handleModelFilter);
-                chatFormEl.addEventListener('submit', handleFormSubmit);
-                messageInputEl.addEventListener('input', updateSendButton);
+                try {
+                    const response = await callTestEndpoint(userMessage);
+                    addBotMessage(response);
+                } catch (error) {
+                    addBotMessage({ error: error?.message || 'Unknown error.' });
+                } finally {
+                    state.isLoading = false;
+                    updateSendButton();
+                    renderChat();
+                }
+            };
 
-                attachFileButton.addEventListener('click', () => fileInput.click());
-                fileInput.addEventListener('change', handleFileSelect);
+            chatFormEl.addEventListener('submit', handleFormSubmit);
 
-                messageInputEl.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        chatFormEl.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-                    }
-                });
-                
-                messageInputEl.addEventListener('input', () => {
-                    messageInputEl.style.height = 'auto';
-                    const newHeight = Math.min(messageInputEl.scrollHeight, 200);
-                    messageInputEl.style.height = (newHeight) + 'px';
-                });
+            messageInputEl.addEventListener('input', () => {
+                updateSendButton();
+                messageInputEl.style.height = 'auto';
+                const newHeight = Math.min(messageInputEl.scrollHeight, 200);
+                messageInputEl.style.height = `${newHeight}px`;
+            });
 
-                updateApiKeyAlert();
-                checkApiKeyStatus();
-            }
+            messageInputEl.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                    event.preventDefault();
+                    chatFormEl.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+                }
+            });
 
-            init();
+            updateApiKeyAlert();
+            updateSendButton();
+            checkApiKeyStatus();
         });
     </script>
 </body>
