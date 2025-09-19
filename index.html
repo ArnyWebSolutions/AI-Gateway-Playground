@@ -177,6 +177,40 @@
                 if (!sidebarEl || !modelFiltersEl) return;
 
                 if (window.innerWidth >= 768) {
+                    sidebarEl.style.width = 'auto';
+
+                    const filterButtons = modelFiltersEl.querySelectorAll('.filter-btn');
+
+                    if (filterButtons.length > 0) {
+                        const firstButtonRect = filterButtons[0].getBoundingClientRect();
+                        const lastButtonRect = filterButtons[filterButtons.length - 1].getBoundingClientRect();
+                        const filtersWidth = lastButtonRect.right - firstButtonRect.left;
+
+                        if (filtersWidth > 0) {
+                            const sidebarStyles = window.getComputedStyle(sidebarEl);
+                            const paddingLeft = parseFloat(sidebarStyles.paddingLeft) || 0;
+                            const paddingRight = parseFloat(sidebarStyles.paddingRight) || 0;
+                            const borderLeft = parseFloat(sidebarStyles.borderLeftWidth) || 0;
+                            const borderRight = parseFloat(sidebarStyles.borderRightWidth) || 0;
+                            const totalWidth = Math.ceil(filtersWidth + paddingLeft + paddingRight + borderLeft + borderRight);
+
+                            sidebarEl.style.width = `${totalWidth}px`;
+                            return;
+                        }
+                    }
+                }
+
+                sidebarEl.style.width = '';
+            };
+
+            adjustSidebarWidth();
+            window.addEventListener('resize', adjustSidebarWidth);
+            window.addEventListener('load', adjustSidebarWidth);
+
+            const adjustSidebarWidth = () => {
+                if (!sidebarEl || !modelFiltersEl) return;
+
+                if (window.innerWidth >= 768) {
                     const filtersWidth = modelFiltersEl.offsetWidth;
 
                     if (filtersWidth > 0) {
