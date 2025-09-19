@@ -51,8 +51,13 @@
             </header>
 
             <!-- Instructions -->
-            <div class="bg-gray-800 border border-gray-700 rounded-lg p-3 text-sm text-gray-400">
-                To use this playground, deploy it to Vercel and add your API key as an environment variable named `VERCEL_AI_GATEWAY_API_KEY`. See the README for instructions.
+            <div id="apiKeyAlert" class="hidden bg-red-500/10 border border-red-500/60 text-red-100 rounded-lg p-3 text-sm flex items-start space-x-3" role="alert" aria-hidden="true">
+                <svg class="w-5 h-5 flex-shrink-0 mt-0.5" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M9 2a1 1 0 011.832-.555l7.5 12.5A1 1 0 0117.5 16H2.5a1 1 0 01-.832-1.555l7.5-12.5A1 1 0 019 2zm1 4a1 1 0 00-1 1v3a1 1 0 102 0V7a1 1 0 00-1-1zm0 8a1.25 1.25 0 100-2.5 1.25 1.25 0 000 2.5z" clip-rule="evenodd" />
+                </svg>
+                <span>
+                    To use this playground, deploy it to Vercel and add your API key as an environment variable named `VERCEL_AI_GATEWAY_API_KEY`. See the README for instructions.
+                </span>
             </div>
 
             <!-- Model Search and Filters -->
@@ -110,7 +115,7 @@
                           <path fill-rule="evenodd" d="M18.97 3.659a2.25 2.25 0 00-3.182 0l-10.5 10.5a.75.75 0 001.06 1.06l10.5-10.5a.75.75 0 011.06 0l3 3a.75.75 0 01-1.06 1.06l-3-3a.75.75 0 00-1.06 0l-10.5 10.5a2.25 2.25 0 003.182 3.182l10.5-10.5a.75.75 0 00-1.06-1.06l-10.5 10.5a.75.75 0 01-1.06 0l-3-3a.75.75 0 011.06-1.06l3 3z" clip-rule="evenodd" />
                         </svg>
                     </button>
-                    <textarea id="messageInput" rows="1" placeholder="Type your message..." class="flex-grow bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-base resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"></textarea>
+                    <textarea id="messageInput" rows="1" placeholder="Type your message..." class="flex-grow bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-base resize-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition disabled:bg-gray-800 disabled:text-gray-500 disabled:cursor-not-allowed"></textarea>
                     <button id="sendButton" type="submit" class="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed text-white font-semibold rounded-lg p-2.5 transition">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
                             <path d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z" />
@@ -134,6 +139,7 @@
                 chatHistory: [],
                 isLoading: false,
                 attachedFile: null, // { name: string, type: string, data: base64 string }
+                hasApiKey: null,
             };
 
             // --- DOM ELEMENTS ---
@@ -149,6 +155,8 @@
             const attachFileButton = document.getElementById('attachFileButton');
             const fileInput = document.getElementById('fileInput');
             const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+            const apiKeyAlertEl = document.getElementById('apiKeyAlert');
+            const defaultMessagePlaceholder = messageInputEl.placeholder;
 
 
             // --- MODEL DATA ---
@@ -273,15 +281,43 @@
             }
 
             const updateSendButton = () => {
+                const hasApiKeyConfigured = state.hasApiKey !== false;
                 const hasModel = state.selectedModel !== null;
                 const hasMessage = messageInputEl.value.trim().length > 0;
                 const hasAttachment = state.attachedFile !== null;
-                sendButtonEl.disabled = !hasModel || (!hasMessage && !hasAttachment) || state.isLoading;
-                
-                // Also update the attachment button
-                attachFileButton.disabled = !hasModel || state.selectedModel.type !== 'Chat' || !state.selectedModel.vision;
-                if(attachFileButton.disabled) {
+
+                const interactionDisabled = !hasApiKeyConfigured || !hasModel || state.isLoading;
+
+                messageInputEl.disabled = interactionDisabled;
+                if (!hasApiKeyConfigured) {
+                    messageInputEl.placeholder = 'Add your API key in the environment settings to start chatting.';
+                } else if (!hasModel) {
+                    messageInputEl.placeholder = 'Select a model to start chatting.';
+                } else {
+                    messageInputEl.placeholder = defaultMessagePlaceholder;
+                }
+
+                if (messageInputEl.disabled) {
+                    messageInputEl.classList.add('cursor-not-allowed');
+                    messageInputEl.blur();
+                } else {
+                    messageInputEl.classList.remove('cursor-not-allowed');
+                }
+
+                sendButtonEl.disabled = interactionDisabled || (!hasMessage && !hasAttachment);
+
+                const canAttach = hasApiKeyConfigured && hasModel && state.selectedModel.type === 'Chat' && state.selectedModel.vision && !state.isLoading;
+                attachFileButton.disabled = !canAttach;
+                fileInput.disabled = attachFileButton.disabled;
+
+                if (!hasApiKeyConfigured) {
+                    attachFileButton.title = 'Add your API key to enable attachments.';
+                } else if (!hasModel) {
+                    attachFileButton.title = 'Select a model to enable attachments.';
+                } else if (state.selectedModel.type !== 'Chat' || !state.selectedModel.vision) {
                     attachFileButton.title = 'Select a vision-capable chat model to attach images';
+                } else if (state.isLoading) {
+                    attachFileButton.title = 'Please wait for the current response to finish.';
                 } else {
                     attachFileButton.title = 'Attach Image';
                 }
@@ -325,7 +361,7 @@
             const handleFormSubmit = async (e) => {
                 e.preventDefault();
                 const userMessage = messageInputEl.value.trim();
-                if (state.isLoading || !state.selectedModel || (!userMessage && !state.attachedFile)) return;
+                if (state.hasApiKey === false || state.isLoading || !state.selectedModel || (!userMessage && !state.attachedFile)) return;
 
                 addUserMessage(userMessage, state.attachedFile);
                 messageInputEl.value = '';
@@ -371,6 +407,33 @@
             const removeAttachedFile = () => {
                 state.attachedFile = null;
                 renderImagePreview();
+                updateSendButton();
+            };
+
+            const updateApiKeyAlert = () => {
+                if (state.hasApiKey === false) {
+                    apiKeyAlertEl.classList.remove('hidden');
+                    apiKeyAlertEl.setAttribute('aria-hidden', 'false');
+                } else {
+                    apiKeyAlertEl.classList.add('hidden');
+                    apiKeyAlertEl.setAttribute('aria-hidden', 'true');
+                }
+            };
+
+            const checkApiKeyStatus = async () => {
+                try {
+                    const response = await fetch('/api/config');
+                    if (!response.ok) {
+                        throw new Error('Unable to verify API key configuration.');
+                    }
+                    const data = await response.json();
+                    state.hasApiKey = Boolean(data.hasApiKey);
+                } catch (error) {
+                    console.error('Failed to verify API key configuration:', error);
+                    state.hasApiKey = false;
+                }
+
+                updateApiKeyAlert();
                 updateSendButton();
             };
 
@@ -543,6 +606,9 @@
                     const newHeight = Math.min(messageInputEl.scrollHeight, 200);
                     messageInputEl.style.height = (newHeight) + 'px';
                 });
+
+                updateApiKeyAlert();
+                checkApiKeyStatus();
             }
 
             init();
