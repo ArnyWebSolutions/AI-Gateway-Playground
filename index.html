@@ -211,7 +211,10 @@
             // --- MODEL DATA ---
             // Sourced from https://vercel.com/ai-gateway/models
             // Update the `deployment` field to match your Vercel AI Gateway deployment aliases.
-            // Aliases include the provider prefix (for example `openai/gpt-4o`).
+            // By default these values include the provider prefix (for example `openai/gpt-4o`) to mirror the
+            // aliases created when you enable models in the AI Gateway dashboard. If you've customized your
+            // aliases to remove the prefix (such as just `gpt-4o`), update the corresponding `deployment`
+            // value below before deploying.
             const allModels = [
                 // OpenAI
                 { id: "gpt-4o", deployment: "openai/gpt-4o", name: "GPT-4o", provider: "OpenAI", type: "Chat", vision: true },
@@ -604,7 +607,8 @@
                         const missingDeployment = model?.deployment || model?.id || 'unknown';
                         errorMsg = [
                             `Deployment alias "${missingDeployment}" was not found in your Vercel AI Gateway.`,
-                            'Update the alias in the AI Gateway dashboard (remember to include the provider prefix, such as `openai/gpt-4o`) or adjust the `deployment` field in index.html to match your configured alias, then redeploy the project.'
+                            'Rename the deployment in the AI Gateway dashboard so its alias matches this value (for example `openai/gpt-4o`),',
+                            'or update the `deployment` field in index.html to use your configured alias (such as `gpt-4o` if you removed the provider prefix), then redeploy the project.'
                         ].join(' ');
                     }
 
