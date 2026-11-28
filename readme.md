@@ -74,3 +74,7 @@ Troubleshooting
 ---------------
 
 - **`DEPLOYMENT_NOT_FOUND` errors:** This means the alias being requested (for example `openai/gpt-4o`) is missing from your [Vercel AI Gateway deployments](https://vercel.com/ai-gateway). Open the dashboard, create or rename a deployment so its alias matches the `deployment` value in `index.html` (removing the provider prefix there if you chose aliases like `gpt-4o`), and redeploy the project after saving your changes.
+
+Preview verification
+
+For a Vercel preview, set VERCEL_AI_GATEWAY_API_KEY in the Preview environment to a test gateway key. Open the deployed page and send one sample request. In browser developer tools, confirm that it calls the same-origin /api/proxy endpoint and sends no gateway credential. Keep the key in the server function environment.
